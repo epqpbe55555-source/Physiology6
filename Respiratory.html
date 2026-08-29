@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Smart — Respiratory Physiology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B141A;
+  --panel:#101E26;
+  --panel-2:#0E1920;
+  --line:#1E323C;
+  --ink:#E7EEF0;
+  --muted:#84979F;
+  --teal:#2DD4BF;
+  --mint:#6EE7B7;
+  --blue:#60A5FA;
+  --coral:#FB7185;
+  --amber:#F5C56B;
+  --radius:14px;
+  --display:'Space Grotesk',sans-serif;
+  --body:'IBM Plex Sans',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0);
+  background-size:22px 22px;
+  pointer-events:none;
+  z-index:0;
+}
+a{color:var(--teal);}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px;position:relative;z-index:1;}
+
+/* ===== Header / hero ===== */
+header.hero{
+  border-bottom:1px solid var(--line);
+  padding:28px 0 22px;
+  background:linear-gradient(180deg, rgba(45,212,191,0.06), transparent 70%);
+}
+.brand{
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  justify-content:space-between;
+}
+.brand-name{
+  font-family:var(--display);
+  font-weight:700;
+  font-size:clamp(28px,5vw,40px);
+  letter-spacing:-0.01em;
+}
+.brand-name span{color:var(--teal);}
+.brand-tag{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+}
+.hero-sub{
+  color:var(--muted);
+  font-size:14.5px;
+  max-width:640px;
+  margin-top:10px;
+}
+.trace{
+  margin-top:18px;
+  width:100%;
+  height:64px;
+  display:block;
+}
+.trace path{
+  fill:none;
+  stroke:var(--mint);
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-dasharray:900;
+  stroke-dashoffset:900;
+  animation:draw 3.4s ease-in-out infinite;
+  filter:drop-shadow(0 0 6px rgba(110,231,183,0.45));
+}
+@keyframes draw{
+  0%{stroke-dashoffset:900;}
+  45%{stroke-dashoffset:0;}
+  55%{stroke-dashoffset:0;}
+  100%{stroke-dashoffset:-900;}
+}
+@media (prefers-reduced-motion:reduce){
+  .trace path{animation:none;stroke-dashoffset:0;}
+}
+
+/* ===== Tabs ===== */
+nav.tabs{
+  position:sticky;top:0;z-index:5;
+  background:rgba(11,20,26,0.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.tabs-inner{
+  display:flex;gap:4px;overflow-x:auto;
+  padding:10px 0;
+}
+.tab-btn{
+  flex:0 0 auto;
+  font-family:var(--mono);
+  font-size:12.5px;
+  letter-spacing:0.03em;
+  background:transparent;
+  border:1px solid transparent;
+  color:var(--muted);
+  padding:9px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:all .15s ease;
+}
+.tab-btn:hover{color:var(--ink);border-color:var(--line);}
+.tab-btn.active{
+  color:var(--bg);
+  background:var(--teal);
+  border-color:var(--teal);
+  font-weight:600;
+}
+.tab-btn:focus-visible{outline:2px solid var(--mint);outline-offset:2px;}
+
+main{padding:30px 0 60px;}
+.panel{display:none;animation:fade .25s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.section-head{margin-bottom:18px;}
+.section-head h2{
+  font-family:var(--display);
+  font-size:24px;
+  margin:0 0 4px;
+}
+.section-head p{color:var(--muted);font-size:13.5px;margin:0;}
+
+/* ===== Cards / grid ===== */
+.grid{display:grid;gap:14px;}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px 18px;
+}
+.card h3{
+  font-family:var(--display);
+  font-size:15px;
+  margin:0 0 10px;
+  color:var(--teal);
+  display:flex;align-items:center;gap:8px;
+}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);flex:0 0 auto;}
+.card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink);}
+.card li{margin-bottom:5px;}
+.card table{width:100%;border-collapse:collapse;font-size:13px;}
+.card table td, .card table th{
+  padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;
+}
+.card table th{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;}
+.formula{
+  font-family:var(--mono);
+  background:var(--panel-2);
+  border:1px dashed var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:13px;
+  color:var(--mint);
+  margin:6px 0;
+}
+.pill{
+  display:inline-block;font-family:var(--mono);font-size:11px;
+  padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);
+}
+
+/* ===== Diagram widgets ===== */
+.diagram-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+  margin-bottom:18px;
+}
+.diagram-card h3{font-family:var(--display);font-size:16px;margin:0 0 4px;}
+.diagram-card .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px;}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.btn{
+  font-family:var(--mono);font-size:12px;
+  background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+  padding:8px 13px;border-radius:8px;cursor:pointer;transition:.15s;
+}
+.btn:hover{border-color:var(--teal);color:var(--teal);}
+.btn.on{background:var(--teal);color:var(--bg);border-color:var(--teal);font-weight:600;}
+.readout{
+  font-family:var(--mono);font-size:12.5px;color:var(--muted);
+  display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;
+}
+.readout b{color:var(--ink);}
+.hotspot{cursor:pointer;}
+.hotspot circle{transition:r .15s;}
+.hotspot:hover circle{r:9;}
+#gx-info, #reg-info{
+  min-height:44px;
+  font-size:13px;color:var(--ink);
+  background:var(--panel-2);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin-top:10px;
+}
+.slider-row{display:flex;align-items:center;gap:10px;margin:8px 0;font-family:var(--mono);font-size:12px;color:var(--muted);}
+.slider-row input[type=range]{flex:1;accent-color:var(--teal);}
+
+/* ===== Mini map ===== */
+.map-svg{width:100%;height:auto;}
+.map-node{cursor:pointer;}
+.map-node rect{transition:filter .15s;}
+.map-node:hover rect{filter:brightness(1.25);}
+.map-node text{font-family:var(--mono);font-size:11px;fill:var(--ink);}
+.map-line{stroke:var(--line);stroke-width:1.5;}
+
+/* ===== Flashcards ===== */
+.fc-wrap{max-width:520px;margin:0 auto;}
+.fc-progress{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  text-align:center;margin-bottom:10px;
+}
+.fc-stage{perspective:1400px;}
+.fc-card{
+  position:relative;height:280px;
+  transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  cursor:pointer;
+}
+.fc-card.flipped{transform:rotateY(180deg);}
+.fc-face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:28px;
+  font-size:16px;
+}
+.fc-front{background:var(--panel);}
+.fc-back{
+  background:var(--panel-2);
+  transform:rotateY(180deg);
+  color:var(--mint);
+  font-family:var(--mono);
+  font-size:14.5px;
+}
+.fc-tag{
+  position:absolute;top:12px;left:14px;
+  font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.fc-controls{
+  display:flex;justify-content:center;gap:10px;margin-top:16px;
+}
+
+/* ===== Quiz ===== */
+.quiz-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;}
+.quiz-score{font-family:var(--mono);font-size:13px;color:var(--muted);}
+.quiz-score b{color:var(--mint);}
+.q-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;margin-bottom:14px;
+}
+.q-num{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-bottom:6px;}
+.q-text{font-size:15px;margin-bottom:14px;}
+.q-opt{
+  display:block;width:100%;text-align:left;
+  background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+  padding:10px 12px;border-radius:9px;margin-bottom:8px;
+  font-size:13.5px;cursor:pointer;transition:.15s;
+}
+.q-opt:hover{border-color:var(--teal);}
+.q-opt.correct{border-color:var(--mint);background:rgba(110,231,183,0.12);color:var(--mint);}
+.q-opt.wrong{border-color:var(--coral);background:rgba(251,113,133,0.12);color:var(--coral);}
+.q-opt:disabled{cursor:default;}
+#quiz-list{display:none;}
+#quiz-list.active{display:block;}
+#quiz-summary{text-align:center;padding:30px 0;display:none;}
+#quiz-summary.active{display:block;}
+#quiz-summary .big{font-family:var(--display);font-size:40px;color:var(--teal);}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:22px 0;text-align:center;
+  color:var(--muted);font-size:12px;font-family:var(--mono);
+}
+footer b{color:var(--ink);}
+
+@media (max-width:640px){
+  .fc-card{height:320px;}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-name">Study<span>Smart</span></div>
+      <div class="brand-tag">Respiratory Physiology</div>
+    </div>
+    <p class="hero-sub">One place to revise the whole chapter — the numbers, the mechanics, and where every value comes from.</p>
+    <svg class="trace" viewBox="0 0 800 64" preserveAspectRatio="none">
+      <path d="M0,32 L60,32 C80,32 85,10 100,10 C115,10 120,54 135,54 C150,54 155,18 175,18 L230,18 C245,18 250,46 265,46 C280,46 285,14 300,14 C315,14 320,50 340,50 L400,32 L460,32 C480,32 485,10 500,10 C515,10 520,54 535,54 C550,54 555,18 575,18 L630,18 C645,18 650,46 665,46 C680,46 685,14 700,14 C715,14 720,50 740,50 L800,32"/>
+    </svg>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap tabs-inner" id="tab-bar">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="diagrams">Diagrams</button>
+    <button class="tab-btn" data-tab="map">Mini Map</button>
+    <button class="tab-btn" data-tab="flash">Flash Cards</button>
+    <button class="tab-btn" data-tab="quiz">Quiz Bank</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ OVERVIEW ============ -->
+<section id="overview" class="panel active">
+  <div class="section-head">
+    <h2>Overview</h2>
+    <p>Not the lecture — just the numbers and rules you're actually tested on.</p>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h3><span class="dot"></span>Respiratory Tract</h3>
+      <ul>
+        <li><b>Upper tract:</b> nasal cavity, pharynx, associated structures</li>
+        <li><b>Lower tract:</b> larynx, trachea, bronchi, lungs</li>
+        <li><b>Respiratory unit:</b> respiratory bronchioles → alveolar ducts → antrum → alveolar sacs → alveoli (~700 million)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>Muscles of Respiration</h3>
+      <table>
+        <tr><th>Role</th><th>Muscle</th></tr>
+        <tr><td>Primary inspiratory</td><td>Diaphragm</td></tr>
+        <tr><td>Accessory inspiratory</td><td>Sternomastoid, scaleni, serrati, pectorals</td></tr>
+        <tr><td>Primary expiratory</td><td>Internal intercostals</td></tr>
+        <tr><td>Accessory expiratory</td><td>Abdominal muscles</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:14px;">
+    <div class="card">
+      <h3><span class="dot"></span>Key Pressures & Rates</h3>
+      <ul>
+        <li>Respiratory rate: <b>12–20 /min</b></li>
+        <li>Inspiration Δvolume: <b>~0.5 L</b>, Δpressure: <b>−1 mmHg</b></li>
+        <li>Pressure inside lung (rest): <b>760 mmHg</b></li>
+        <li>Intrapulmonary pressure &gt; intrapleural pressure by <b>4 mmHg</b></li>
+        <li>Atelectasis: hole in pleura → pressure equalizes → lung collapses</li>
+        <li>Pneumothorax: air enters intrapleural space → collapse</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>Volumes & Capacities</h3>
+      <table>
+        <tr><th>Term</th><th>Value</th></tr>
+        <tr><td>Tidal Volume (TV)</td><td>0.5 L</td></tr>
+        <tr><td>Inspiratory Reserve (IRV)</td><td>2.1–3.2 L</td></tr>
+        <tr><td>Expiratory Reserve (ERV)</td><td>1.0–2.0 L</td></tr>
+        <tr><td>Residual Volume (RV)</td><td>1.2 L</td></tr>
+      </table>
+      <div class="formula">IC = TV + IRV</div>
+      <div class="formula">FRC = ERV + RV</div>
+      <div class="formula">VC = TV + IRV + ERV</div>
+      <div class="formula">TLC = TV + IRV + ERV + RV ≈ 6.0 L</div>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:14px;">
+    <div class="card">
+      <h3><span class="dot"></span>Dead Space & Function Tests</h3>
+      <ul>
+        <li><b>Anatomical</b> dead space: airways with no gas exchange</li>
+        <li><b>Alveolar</b> dead space: non-functional alveoli</li>
+        <li><b>Total</b> = anatomical + alveolar</li>
+        <li>Obstructive disease (asthma, bronchitis): ↑ airway resistance</li>
+        <li>Restrictive disease (TB, polio): ↓ total lung capacity</li>
+      </ul>
+      <div class="formula">MRV (rest) ≈ 6 L/min</div>
+      <div class="formula">AVR = Breath rate × (TV − Dead space) = 12 × (500−150) = 4.2 L/min</div>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>Gas Transport</h3>
+      <table>
+        <tr><th>O2</th><th>%</th></tr>
+        <tr><td>Dissolved</td><td>3%</td></tr>
+        <tr><td>With Hb</td><td>97%</td></tr>
+        <tr><th>CO2</th><th>%</th></tr>
+        <tr><td>Dissolved</td><td>7%</td></tr>
+        <tr><td>Carbonic acid</td><td>negligible</td></tr>
+        <tr><td>Bicarbonate</td><td>63%</td></tr>
+        <tr><td>Carbamino compounds</td><td>30%</td></tr>
+      </table>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">Chloride shift: Cl⁻ moves opposite to HCO3⁻ to prevent osmotic imbalance in RBCs.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:14px;">
+    <div class="card">
+      <h3><span class="dot"></span>Hemoglobin Affinity Rules</h3>
+      <table>
+        <tr><th>Factor</th><th>Change</th><th>Effect</th></tr>
+        <tr><td>Temperature</td><td>↑</td><td>↓ affinity (right shift)</td></tr>
+        <tr><td>Temperature</td><td>↓</td><td>↑ affinity (left shift)</td></tr>
+        <tr><td>pH</td><td>↑</td><td>↑ affinity (left shift)</td></tr>
+        <tr><td>pH</td><td>↓</td><td>↓ affinity — <b>Bohr Effect</b></td></tr>
+        <tr><td>DPG</td><td>↑</td><td>↓ affinity (right shift)</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>Gas Exchange Pressures (mmHg)</h3>
+      <table>
+        <tr><th>Gas</th><th>External resp.</th><th>Internal resp.</th></tr>
+        <tr><td>O2</td><td>Alveolar 104 → Blood 40</td><td>Blood 104 → Tissue 40</td></tr>
+        <tr><td>CO2</td><td>Blood 45 → Alveolar 40</td><td>Tissue &gt;45 → Blood 40</td></tr>
+      </table>
+      <ul style="margin-top:8px;">
+        <li>Membrane thickness: 0.5–1.0 micron (edema increases it → ↓ diffusion)</li>
+        <li>Healthy exchange surface: 145 m² (emphysema decreases it)</li>
+        <li>Low O2 → vasoconstriction · High O2 → vasodilation</li>
+        <li>High CO2 → bronchodilation · Low CO2 → bronchoconstriction</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:14px;">
+    <div class="card">
+      <h3><span class="dot"></span>Nervous Regulation</h3>
+      <table>
+        <tr><th>Center</th><th>Location</th><th>Role</th></tr>
+        <tr><td>DRG (inspiratory)</td><td>Medulla</td><td>Rhythmic breathing</td></tr>
+        <tr><td>VRG (expiratory)</td><td>Medulla</td><td>Forced expiration</td></tr>
+        <tr><td>Pneumotaxic</td><td>Pons</td><td>Shorter, shallower, quicker breaths</td></tr>
+        <tr><td>Apneustic</td><td>Pons</td><td>Longer, deeper, slower breaths</td></tr>
+      </table>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">Hering-Breuer reflex: lung stretch (vagus nerve) limits over-inflation. Hypothalamus adds emotion/pain input. Cortex allows voluntary override (singing, talking).</p>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>Chemical Regulation</h3>
+      <table>
+        <tr><th>Change</th><th>Breathing effect</th></tr>
+        <tr><td>↑ CO2 (↑H⁺)</td><td>Increase</td></tr>
+        <tr><td>↓ CO2 (↓H⁺)</td><td>Decrease</td></tr>
+        <tr><td>Slight ↓ O2</td><td>Works through CO2 system</td></tr>
+        <tr><td>Large ↓ O2</td><td>Increases ventilation directly</td></tr>
+        <tr><td>↓ pH</td><td>Increase</td></tr>
+        <tr><td>↑ pH</td><td>Decrease</td></tr>
+      </table>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0;">Central chemoreceptors: medulla. Peripheral: carotid & aortic bodies.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIAGRAMS ============ -->
+<section id="diagrams" class="panel">
+  <div class="section-head">
+    <h2>Interactive Diagrams</h2>
+    <p>Every chart from the chapter, rebuilt so you can click, toggle, and test yourself.</p>
+  </div>
+
+  <!-- Breathing cycle -->
+  <div class="diagram-card">
+    <h3>Breathing Cycle</h3>
+    <p class="hint">Toggle inspiration / expiration and watch the thorax, diaphragm and pressure respond.</p>
+    <div class="controls">
+      <button class="btn on" id="insp-btn">Inspiration</button>
+      <button class="btn" id="exp-btn">Expiration</button>
+    </div>
+    <svg viewBox="0 0 300 190" style="width:100%;max-width:360px;display:block;margin:0 auto;">
+      <rect id="thorax" x="90" y="20" width="120" height="120" rx="18" fill="none" stroke="var(--blue)" stroke-width="3"/>
+      <path id="diaphragm" d="M90,140 Q150,140 210,140" fill="none" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/>
+      <text x="150" y="170" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#84979F">diaphragm</text>
+    </svg>
+    <div class="readout">
+      <span>Volume: <b id="rd-vol">↑ +0.5 L</b></span>
+      <span>Pressure: <b id="rd-pres">−1 mmHg</b></span>
+      <span>Muscles: <b id="rd-musc">Diaphragm + external intercostals contract</b></span>
+    </div>
+  </div>
+
+  <!-- Volumes chart -->
+  <div class="diagram-card">
+    <h3>Lung Volumes & Capacities</h3>
+    <p class="hint">Tap a band for its definition.</p>
+    <svg viewBox="0 0 320 180" style="width:100%;max-width:420px;display:block;margin:0 auto;">
+      <g id="vol-bars" font-family="IBM Plex Mono" font-size="11" fill="#E7EEF0">
+        <rect data-k="IRV" x="60" y="10"  width="90" height="42" fill="#60A5FA" opacity="0.85"/>
+        <rect data-k="TV"  x="60" y="52"  width="90" height="30" fill="#2DD4BF" opacity="0.85"/>
+        <rect data-k="ERV" x="60" y="82"  width="90" height="38" fill="#F5C56B" opacity="0.85"/>
+        <rect data-k="RV"  x="60" y="120" width="90" height="26" fill="#FB7185" opacity="0.85"/>
+        <text x="20" y="35">IRV</text>
+        <text x="20" y="70">TV</text>
+        <text x="20" y="104">ERV</text>
+        <text x="20" y="136">RV</text>
+      </g>
+    </svg>
+    <div id="vol-info" style="min-height:36px;font-size:13px;color:var(--mint);font-family:'IBM Plex Mono';"></div>
+  </div>
+
+  <!-- Gas exchange -->
+  <div class="diagram-card">
+    <h3>Gas Exchange</h3>
+    <p class="hint">Switch between external and internal respiration, then click a hotspot for its pressure.</p>
+    <div class="controls">
+      <button class="btn on" id="ext-btn">External (Air ↔ Lung)</button>
+      <button class="btn" id="int-btn">Internal (Blood ↔ Tissue)</button>
+    </div>
+    <svg viewBox="0 0 300 120" style="width:100%;max-width:420px;display:block;margin:0 auto;">
+      <text id="gx-left-label" x="20" y="20" font-family="IBM Plex Mono" font-size="11" fill="#84979F">Alveolus</text>
+      <text id="gx-right-label" x="220" y="20" font-family="IBM Plex Mono" font-size="11" fill="#84979F">Blood</text>
+      <line x1="90" y1="60" x2="210" y2="60" stroke="#1E323C" stroke-width="2"/>
+      <g class="hotspot" data-site="left-o2"><circle cx="70" cy="45" r="7" fill="#60A5FA"/></g>
+      <g class="hotspot" data-site="left-co2"><circle cx="70" cy="75" r="7" fill="#FB7185"/></g>
+      <g class="hotspot" data-site="right-o2"><circle cx="230" cy="45" r="7" fill="#60A5FA"/></g>
+      <g class="hotspot" data-site="right-co2"><circle cx="230" cy="75" r="7" fill="#FB7185"/></g>
+    </svg>
+    <div id="gx-info">Tap a dot — blue = O2, coral = CO2.</div>
+  </div>
+
+  <!-- Hb affinity -->
+  <div class="diagram-card">
+    <h3>Hemoglobin–Oxygen Affinity Shift</h3>
+    <p class="hint">Drag the sliders and watch the curve shift left (higher affinity) or right (lower affinity).</p>
+    <div class="slider-row"><span style="width:90px;">Temperature</span><input type="range" id="sl-temp" min="0" max="100" value="50"><span id="sl-temp-v">normal</span></div>
+    <div class="slider-row"><span style="width:90px;">pH</span><input type="range" id="sl-ph" min="0" max="100" value="50"><span id="sl-ph-v">normal</span></div>
+    <div class="slider-row"><span style="width:90px;">DPG</span><input type="range" id="sl-dpg" min="0" max="100" value="50"><span id="sl-dpg-v">normal</span></div>
+    <svg viewBox="0 0 300 140" style="width:100%;max-width:420px;display:block;margin:8px auto 0;">
+      <line x1="20" y1="120" x2="290" y2="120" stroke="#1E323C" stroke-width="1.5"/>
+      <line x1="20" y1="10" x2="20" y2="120" stroke="#1E323C" stroke-width="1.5"/>
+      <path id="curve-normal" d="M20,118 C60,116 90,90 120,55 C140,32 170,18 260,14" fill="none" stroke="#3a4a52" stroke-width="2" stroke-dasharray="3 3"/>
+      <path id="curve-live" d="M20,118 C60,116 90,90 120,55 C140,32 170,18 260,14" fill="none" stroke="#6EE7B7" stroke-width="2.5"/>
+      <text x="150" y="135" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#84979F">pO2 →</text>
+    </svg>
+    <div class="readout"><span id="hb-readout">Baseline curve — adjust a slider to shift it.</span></div>
+  </div>
+
+  <!-- Regulation flow -->
+  <div class="diagram-card">
+    <h3>Regulation of Breathing</h3>
+    <p class="hint">Tap a control center to see what it does.</p>
+    <svg viewBox="0 0 320 170" style="width:100%;max-width:460px;display:block;margin:0 auto;">
+      <g font-family="IBM Plex Mono" font-size="10.5" fill="#E7EEF0" text-anchor="middle">
+        <g class="hotspot" data-node="cortex"><rect x="10" y="8" width="80" height="30" rx="7" fill="#101E26" stroke="#2DD4BF"/><text x="50" y="27">Cortex</text></g>
+        <g class="hotspot" data-node="hypo"><rect x="120" y="8" width="80" height="30" rx="7" fill="#101E26" stroke="#2DD4BF"/><text x="160" y="27">Hypothalamus</text></g>
+        <g class="hotspot" data-node="pons"><rect x="230" y="8" width="80" height="30" rx="7" fill="#101E26" stroke="#2DD4BF"/><text x="270" y="27">Pons</text></g>
+        <g class="hotspot" data-node="medulla"><rect x="120" y="65" width="80" height="30" rx="7" fill="#101E26" stroke="#F5C56B"/><text x="160" y="84">Medulla</text></g>
+        <g class="hotspot" data-node="chemo"><rect x="10" y="122" width="90" height="30" rx="7" fill="#101E26" stroke="#FB7185"/><text x="55" y="141">Chemoreceptors</text></g>
+        <g class="hotspot" data-node="hb"><rect x="220" y="122" width="90" height="30" rx="7" fill="#101E26" stroke="#FB7185"/><text x="265" y="141">Hering-Breuer</text></g>
+      </g>
+    </svg>
+    <div id="reg-info">Tap a node above.</div>
+  </div>
+</section>
+
+<!-- ============ MINI MAP ============ -->
+<section id="map" class="panel">
+  <div class="section-head">
+    <h2>Mini Map</h2>
+    <p>The whole chapter at a glance — tap a branch to jump straight to it in Overview.</p>
+  </div>
+  <div class="card">
+    <svg class="map-svg" viewBox="0 0 700 420">
+      <g class="map-line">
+        <line x1="350" y1="200" x2="130" y2="60"/>
+        <line x1="350" y1="200" x2="350" y2="40"/>
+        <line x1="350" y1="200" x2="570" y2="60"/>
+        <line x1="350" y1="200" x2="110" y2="330"/>
+        <line x1="350" y1="200" x2="350" y2="380"/>
+        <line x1="350" y1="200" x2="590" y2="330"/>
+      </g>
+      <g class="map-node" data-jump="overview">
+        <rect x="290" y="175" width="120" height="50" rx="10" fill="#2DD4BF"/>
+        <text x="350" y="204" text-anchor="middle" fill="#0B141A" font-weight="600">Respiratory</text>
+        <text x="350" y="217" text-anchor="middle" fill="#0B141A" font-weight="600">Physiology</text>
+      </g>
+      <g class="map-node" data-jump="overview">
+        <rect x="60" y="35" width="140" height="40" rx="9" fill="#101E26" stroke="#60A5FA"/>
+        <text x="130" y="59" text-anchor="middle">Anatomy & Tract</text>
+      </g>
+      <g class="map-node" data-jump="overview">
+        <rect x="280" y="10" width="140" height="40" rx="9" fill="#101E26" stroke="#60A5FA"/>
+        <text x="350" y="34" text-anchor="middle">Mechanics of Breathing</text>
+      </g>
+      <g class="map-node" data-jump="overview">
+        <rect x="500" y="35" width="140" height="40" rx="9" fill="#101E26" stroke="#60A5FA"/>
+        <text x="570" y="59" text-anchor="middle">Volumes & Capacities</text>
+      </g>
+      <g class="map-node" data-jump="overview">
+        <rect x="30" y="305" width="140" height="40" rx="9" fill="#101E26" stroke="#F5C56B"/>
+        <text x="100" y="329" text-anchor="middle">Gas Transport</text>
+      </g>
+      <g class="map-node" data-jump="overview">
+        <rect x="280" y="355" width="140" height="40" rx="9" fill="#101E26" stroke="#F5C56B"/>
+        <text x="350" y="379" text-anchor="middle">Gas Exchange</text>
+      </g>
+      <g class="map-node" data-jump="overview">
+        <rect x="520" y="305" width="140" height="40" rx="9" fill="#101E26" stroke="#FB7185"/>
+        <text x="590" y="329" text-anchor="middle">Regulation</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ FLASHCARDS ============ -->
+<section id="flash" class="panel">
+  <div class="section-head">
+    <h2>Flash Cards</h2>
+    <p>Tap a card to flip it. Work through the full deck or shuffle for random review.</p>
+  </div>
+  <div class="fc-wrap">
+    <div class="fc-progress" id="fc-progress">1 / 1</div>
+    <div class="fc-stage">
+      <div class="fc-card" id="fc-card">
+        <div class="fc-face fc-front"><span class="fc-tag">Term</span><div id="fc-front-text"></div></div>
+        <div class="fc-face fc-back"><span class="fc-tag">Answer</span><div id="fc-back-text"></div></div>
+      </div>
+    </div>
+    <div class="fc-controls">
+      <button class="btn" id="fc-prev">← Prev</button>
+      <button class="btn" id="fc-shuffle">Shuffle</button>
+      <button class="btn" id="fc-next">Next →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="panel">
+  <div class="section-head">
+    <h2>Quiz Bank</h2>
+    <p>30+ questions. Answer order is randomized every attempt.</p>
+  </div>
+  <div class="quiz-top">
+    <div class="quiz-score">Score: <b id="quiz-score">0</b> / <span id="quiz-total">0</span> · Answered: <span id="quiz-answered">0</span></div>
+    <button class="btn" id="quiz-restart">Restart Quiz</button>
+  </div>
+  <div id="quiz-list" class="active"></div>
+  <div id="quiz-summary">
+    <div class="big" id="quiz-final"></div>
+    <p style="color:var(--muted);">questions answered correctly</p>
+    <button class="btn" id="quiz-again">Try Again (new shuffle)</button>
+  </div>
+</section>
+
+</main>
+
+<footer>© <span id="yr"></span> <b>Anmar Taha</b>. All rights reserved.</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+function jumpTo(tab){
+  document.querySelector(`.tab-btn[data-tab="${tab}"]`).click();
+}
+document.querySelectorAll('.map-node').forEach(n=>{
+  n.addEventListener('click', ()=> jumpTo(n.dataset.jump));
+});
+
+/* ---------- Breathing cycle diagram ---------- */
+const inspBtn=document.getElementById('insp-btn'), expBtn=document.getElementById('exp-btn');
+const thorax=document.getElementById('thorax'), diaphragm=document.getElementById('diaphragm');
+function setBreath(state){
+  inspBtn.classList.toggle('on', state==='insp');
+  expBtn.classList.toggle('on', state==='exp');
+  if(state==='insp'){
+    thorax.setAttribute('width',140); thorax.setAttribute('x',80);
+    thorax.setAttribute('height',130); thorax.setAttribute('y',12);
+    diaphragm.setAttribute('d','M80,150 Q150,168 220,150');
+    document.getElementById('rd-vol').textContent='↑ +0.5 L';
+    document.getElementById('rd-pres').textContent='−1 mmHg';
+    document.getElementById('rd-musc').textContent='Diaphragm + external intercostals contract';
+  }else{
+    thorax.setAttribute('width',110); thorax.setAttribute('x',95);
+    thorax.setAttribute('height',105); thorax.setAttribute('y',28);
+    diaphragm.setAttribute('d','M95,132 Q150,110 205,132');
+    document.getElementById('rd-vol').textContent='↓ elastic recoil';
+    document.getElementById('rd-pres').textContent='+ pressure (air moves out)';
+    document.getElementById('rd-musc').textContent='Diaphragm relaxes; forced = abdominals contract';
+  }
+}
+inspBtn.addEventListener('click',()=>setBreath('insp'));
+expBtn.addEventListener('click',()=>setBreath('exp'));
+
+/* ---------- Volume bars ---------- */
+const volDefs={
+  IRV:'Inspiratory Reserve Volume — extra air inhaled after a normal tidal breath, 2.1–3.2 L.',
+  TV:'Tidal Volume — normal air moved in/out per breath, 0.5 L.',
+  ERV:'Expiratory Reserve Volume — extra air forced out after a normal tidal breath, 1.0–2.0 L.',
+  RV:'Residual Volume — air that always remains in the lungs, 1.2 L.'
+};
+document.querySelectorAll('#vol-bars rect').forEach(r=>{
+  r.style.cursor='pointer';
+  r.addEventListener('click',()=>{ document.getElementById('vol-info').textContent = volDefs[r.dataset.k]; });
+});
+
+/* ---------- Gas exchange ---------- */
+const extBtn=document.getElementById('ext-btn'), intBtn=document.getElementById('int-btn');
+let gxMode='ext';
+const gxData={
+  ext:{left:'Alveolus',right:'Blood', vals:{'left-o2':'Alveolar O2: 104 mmHg','left-co2':'Alveolar CO2: 40 mmHg','right-o2':'Pulmonary blood O2: 40 mmHg (rises to 104)','right-co2':'Pulmonary blood CO2: 45 mmHg (falls to 40)'}},
+  int:{left:'Blood',right:'Tissue', vals:{'left-o2':'Systemic blood O2: 104 mmHg','left-co2':'Systemic blood CO2: 40 mmHg','right-o2':'Tissue O2: 40 mmHg','right-co2':'Tissue CO2: >45 mmHg'}}
+};
+function renderGx(){
+  const d=gxData[gxMode];
+  document.getElementById('gx-left-label').textContent=d.left;
+  document.getElementById('gx-right-label').textContent=d.right;
+  extBtn.classList.toggle('on',gxMode==='ext');
+  intBtn.classList.toggle('on',gxMode==='int');
+}
+extBtn.addEventListener('click',()=>{gxMode='ext';renderGx();});
+intBtn.addEventListener('click',()=>{gxMode='int';renderGx();});
+renderGx();
+document.querySelectorAll('#diagrams .hotspot[data-site]').forEach(h=>{
+  h.addEventListener('click',()=>{
+    document.getElementById('gx-info').textContent = gxData[gxMode].vals[h.dataset.site];
+  });
+});
+
+/* ---------- Hb affinity sliders ---------- */
+const curveLive=document.getElementById('curve-live');
+function updateHb(){
+  const t=+document.getElementById('sl-temp').value;
+  const p=+document.getElementById('sl-ph').value;
+  const d=+document.getElementById('sl-dpg').value;
+  document.getElementById('sl-temp-v').textContent = t<40?'low':t>60?'high':'normal';
+  document.getElementById('sl-ph-v').textContent = p<40?'low (acidic)':p>60?'high (basic)':'normal';
+  document.getElementById('sl-dpg-v').textContent = d<40?'low':d>60?'high':'normal';
+  // shift score: temp up, pH down, DPG up -> right shift (lower affinity)
+  let shift = (t-50)*0.4 + (50-p)*0.4 + (d-50)*0.35;
+  shift = Math.max(-40,Math.min(40,shift));
+  const base=[[20,118],[60,116],[90,90],[120,55],[140,32],[170,18],[260,14]];
+  const pts=base.map(([x,y])=>[Math.min(285,Math.max(20,x+shift)), y]);
+  const path=`M${pts[0][0]},${pts[0][1]} C${pts[1][0]},${pts[1][1]} ${pts[2][0]},${pts[2][1]} ${pts[3][0]},${pts[3][1]} C${pts[4][0]},${pts[4][1]} ${pts[5][0]},${pts[5][1]} ${pts[6][0]},${pts[6][1]}`;
+  curveLive.setAttribute('d',path);
+  let msg;
+  if(shift>8) msg='Curve shifted RIGHT → lower Hb–O2 affinity → more O2 unloaded to tissues.';
+  else if(shift<-8) msg='Curve shifted LEFT → higher Hb–O2 affinity → Hb holds onto O2 more tightly.';
+  else msg='Roughly baseline curve.';
+  document.getElementById('hb-readout').textContent=msg;
+}
+['sl-temp','sl-ph','sl-dpg'].forEach(id=>document.getElementById(id).addEventListener('input',updateHb));
+updateHb();
+
+/* ---------- Regulation nodes ---------- */
+const regInfo={
+  cortex:'Cortex: voluntary control — can override the medulla, e.g. during singing or talking.',
+  hypo:'Hypothalamus: relays emotion and pain signals into the medullary respiratory centers.',
+  pons:'Pons: Pneumotaxic center → shorter, shallower, quicker breaths. Apneustic center → longer, deeper, slower breaths.',
+  medulla:'Medulla: Dorsal Respiratory Group (inspiratory, rhythmic breathing) and Ventral Respiratory Group (expiratory, forced expiration).',
+  chemo:'Chemoreceptors: central (medulla) sense CO2/H+; peripheral (carotid & aortic bodies) mainly sense O2.',
+  hb:'Hering-Breuer reflex: stretch of the visceral pleura as lungs expand sends a signal via the vagus nerve to limit over-inflation.'
+};
+document.querySelectorAll('#diagrams .hotspot[data-node]').forEach(h=>{
+  h.addEventListener('click',()=>{ document.getElementById('reg-info').textContent = regInfo[h.dataset.node]; });
+});
+
+/* ---------- Flashcards ---------- */
+const flashData=[
+  ['Upper respiratory tract','Nasal cavity, pharynx, and associated structures'],
+  ['Lower respiratory tract','Larynx, trachea, bronchi, and lungs'],
+  ['Respiratory unit (5 parts)','Respiratory bronchioles, alveolar ducts, antrum, alveolar sacs, alveoli'],
+  ['Number of alveoli','~700 million'],
+  ['Primary inspiratory muscle','Diaphragm'],
+  ['Primary expiratory muscle','Internal intercostal muscles'],
+  ['Accessory inspiratory muscles','Sternomastoid, scaleni, anterior serrati, elevators of scapula, pectorals'],
+  ['Accessory expiratory muscles','Abdominal muscles'],
+  ['Tidal Volume (TV)','0.5 L — normal volume moved per breath'],
+  ['Inspiratory Reserve Volume (IRV)','2.1–3.2 L — extra volume inhaled after normal tidal breath'],
+  ['Expiratory Reserve Volume (ERV)','1.0–2.0 L — extra volume exhaled after normal tidal breath'],
+  ['Residual Volume (RV)','1.2 L — air remaining after maximal forced exhalation'],
+  ['Inspiratory Capacity (IC)','TV + IRV'],
+  ['Functional Residual Capacity (FRC)','ERV + RV'],
+  ['Vital Capacity (VC)','TV + IRV + ERV'],
+  ['Total Lung Capacity (TLC)','TV + IRV + ERV + RV ≈ 6.0 L'],
+  ['Anatomical dead space','Airway regions with no gas exchange'],
+  ['Alveolar dead space','Non-functional alveoli'],
+  ['Alveolar Ventilation Rate (AVR)','Breath rate × (TV − dead space); normal ≈ 4.2 L/min'],
+  ['Minute Respiratory Volume (MRV)','Total volume in/out per minute; resting ≈ 6 L/min'],
+  ['Obstructive pulmonary disease','Increased resistance to airflow (asthma, bronchitis)'],
+  ['Restrictive pulmonary disorder','Decrease in total lung capacity (TB, polio)'],
+  ['O2 transport in blood','3% dissolved, 97% bound to hemoglobin'],
+  ['CO2 transport in blood','7% dissolved, negligible as carbonic acid, 63% as bicarbonate, 30% as carbamino compounds'],
+  ['Chloride shift','Cl⁻ moves opposite HCO3⁻ across the RBC membrane to prevent osmotic imbalance'],
+  ['Bohr Effect','Lower blood pH decreases Hb affinity for O2, favoring O2 release to tissues'],
+  ['Effect of higher temperature on Hb affinity','Decreases affinity (right shift)'],
+  ['Effect of higher DPG on Hb affinity','Decreases affinity (right shift)'],
+  ['External respiration O2 gradient','Alveolar 104 mmHg → blood 40 mmHg'],
+  ['Internal respiration CO2 gradient','Tissue >45 mmHg → blood 40 mmHg'],
+  ['Effect of low alveolar O2 on vessels','Vasoconstriction'],
+  ['Effect of high alveolar CO2 on bronchioles','Bronchodilation'],
+  ['Dorsal Respiratory Group (DRG)','Medullary inspiratory center; drives rhythmic breathing'],
+  ['Ventral Respiratory Group (VRG)','Medullary expiratory center; active in forced expiration'],
+  ['Pneumotaxic center','Pons; causes shorter, shallower, quicker breaths'],
+  ['Apneustic center','Pons; causes longer, deeper, slower breaths'],
+  ['Hering-Breuer reflex','Vagal stretch reflex from the visceral pleura that limits lung over-inflation'],
+  ['Central chemoreceptors','Located in the medulla; sense CO2/H+'],
+  ['Peripheral chemoreceptors','Carotid and aortic bodies; mainly sense O2'],
+  ['Effect of decreased blood pH on breathing','Increases breathing rate']
+];
+let fcOrder=flashData.map((_,i)=>i);
+let fcIdx=0;
+function renderFc(){
+  const [f,b]=flashData[fcOrder[fcIdx]];
+  document.getElementById('fc-front-text').textContent=f;
+  document.getElementById('fc-back-text').textContent=b;
+  document.getElementById('fc-card').classList.remove('flipped');
+  document.getElementById('fc-progress').textContent=`${fcIdx+1} / ${flashData.length}`;
+}
+document.getElementById('fc-card').addEventListener('click',()=>{
+  document.getElementById('fc-card').classList.toggle('flipped');
+});
+document.getElementById('fc-next').addEventListener('click',()=>{
+  fcIdx=(fcIdx+1)%flashData.length; renderFc();
+});
+document.getElementById('fc-prev').addEventListener('click',()=>{
+  fcIdx=(fcIdx-1+flashData.length)%flashData.length; renderFc();
+});
+document.getElementById('fc-shuffle').addEventListener('click',()=>{
+  for(let i=fcOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]];}
+  fcIdx=0; renderFc();
+});
+renderFc();
+
+/* ---------- Quiz bank ---------- */
+const quizData=[
+["Which structures make up the upper respiratory tract?","Nasal cavity, pharynx, and associated structures",["Larynx, trachea and bronchi","Lungs and alveoli","Trachea and bronchi only"]],
+["The lower respiratory tract includes:","Larynx, trachea, bronchi, and lungs",["Nasal cavity and pharynx only","Nasal cavity and larynx only","Pharynx and trachea only"]],
+["Approximately how many alveoli are in the human lungs?","About 700 million",["About 7 million","About 70 thousand","About 7 billion"]],
+["Which is the primary muscle of inspiration?","Diaphragm",["Internal intercostals","Sternocleidomastoid","Abdominal muscles"]],
+["Quiet expiration occurs mainly due to:","Elastic recoil of the lungs",["Contraction of internal intercostals","Contraction of abdominal muscles","Contraction of the diaphragm"]],
+["Forced expiration involves contraction of:","Abdominal wall muscles",["Diaphragm","External intercostals","Sternocleidomastoid"]],
+["During inspiration, intrapulmonary pressure changes by about:","−1 mmHg relative to atmospheric",["−4 mmHg","+1 mmHg","−10 mmHg"]],
+["Normal tidal volume (TV) is approximately:","0.5 L",["1.2 L","2.0 L","3.0 L"]],
+["Residual volume (RV) is:","Air remaining in the lungs after maximal forced exhalation",["Air inhaled after a normal tidal breath","Air exhaled after a normal tidal breath","The total air moved during breathing"]],
+["Vital capacity (VC) equals:","TV + IRV + ERV",["TV + IRV + ERV + RV","ERV + RV","TV + RV"]],
+["Functional residual capacity (FRC) equals:","ERV + RV",["TV + IRV","TV + ERV","IRV + RV"]],
+["Total lung capacity (TLC) is approximately:","6.0 L",["4.0 L","8.0 L","3.5 L"]],
+["Anatomical dead space refers to:","Areas of the respiratory tract where gas exchange does not occur",["Non-functional alveoli","The sum of alveolar and anatomical dead space","The volume of air in alveoli only"]],
+["Alveolar dead space refers to:","Non-functional alveoli",["Conducting airways","Total lung capacity","Residual volume"]],
+["Obstructive pulmonary disease (e.g. asthma, bronchitis) is characterized by:","Increased resistance to airflow",["Decreased total lung capacity","Increased alveolar surface area","Decreased dead space"]],
+["Restrictive pulmonary disorders (e.g. TB, polio) are characterized by:","A decrease in total lung capacity",["An increase in resistance to airflow","An increase in vital capacity","A decrease in dead space"]],
+["Normal minute respiratory volume (MRV) at rest is about:","6 L/min",["4.2 L/min","12 L/min","0.5 L/min"]],
+["Alveolar ventilation rate (AVR) is calculated as:","Breath rate × (TV − dead space)",["Breath rate × TV","TV × dead space","Breath rate ÷ TV"]],
+["Given a breath rate of 12/min, TV of 500 mL, and dead space of 150 mL, AVR equals:","4.2 L/min",["6.0 L/min","1.8 L/min","8.4 L/min"]],
+["Most oxygen is transported in the blood:","Combined with hemoglobin (~97%)",["Dissolved in plasma (~97%)","As bicarbonate","As carbamino compounds"]],
+["The majority of CO2 is transported as:","Bicarbonate (~63%)",["Dissolved CO2 (~7%)","Carbamino compounds (~30%)","Carbonic acid"]],
+["The chloride shift occurs to:","Prevent osmotic problems in red blood cells as bicarbonate moves",["Increase oxygen affinity","Decrease CO2 production","Regulate breathing rate directly"]],
+["Higher temperature causes hemoglobin's affinity for oxygen to:","Decrease (right shift)",["Increase (left shift)","Remain unchanged","Double"]],
+["The Bohr effect describes how:","Lower pH decreases hemoglobin's affinity for oxygen",["Higher pH decreases affinity","Higher DPG increases affinity","Temperature has no effect on affinity"]],
+["Increased DPG causes:","Decreased hemoglobin affinity for oxygen (right shift)",["Increased affinity (left shift)","No change in affinity","Increased CO2 transport only"]],
+["In external respiration, oxygen moves from alveoli (104 mmHg) to blood (40 mmHg) by:","Diffusion along a partial pressure gradient",["Active transport","Osmosis","Facilitated transport via chloride shift"]],
+["Pulmonary edema affects gas exchange by:","Increasing alveolar membrane thickness, decreasing diffusion",["Increasing alveolar surface area","Decreasing membrane thickness","Increasing oxygen affinity"]],
+["Emphysema affects gas exchange by:","Decreasing total alveolar surface area",["Increasing surface area","Decreasing membrane thickness","Increasing lung compliance only"]],
+["Low oxygen in the alveolus leads to:","Vasoconstriction",["Vasodilation","Bronchodilation","No vascular change"]],
+["High CO2 in the alveolus causes bronchioles to:","Dilate",["Constrict","Remain unchanged","Collapse"]],
+["The dorsal respiratory group (inspiratory center) in the medulla is responsible for:","Rhythmic breathing / basic inspiration rhythm",["Forced expiration only","Voluntary breathing","Olfaction"]],
+["The ventral respiratory group (expiratory center) becomes active during:","Forced expiration",["Quiet resting breathing","Inspiration only","Sleep only"]],
+["The pneumotaxic center in the pons causes:","Shorter, shallower, quicker breaths",["Longer, deeper, slower breaths","No effect on breathing","Complete cessation of breathing"]],
+["The apneustic center in the pons causes:","Longer, deeper, slower breaths",["Shorter, shallower breaths","Immediate apnea","Increased respiratory rate only"]],
+["The Hering-Breuer reflex is triggered by:","Stretch of the visceral pleura signaling via the vagus nerve",["Chemoreceptor stimulation by CO2","Baroreceptor stimulation","Cortical voluntary control"]],
+["Central chemoreceptors that regulate breathing are located in the:","Medulla",["Carotid bodies","Aortic bodies","Pons"]],
+["Peripheral chemoreceptors that regulate breathing are located in:","Carotid and aortic bodies",["The medulla only","The pons only","The hypothalamus"]],
+["Increased CO2 (more H+) in the blood causes breathing to:","Increase",["Decrease","Stop","Have no effect"]],
+["A large decrease in oxygen levels causes ventilation to:","Increase significantly",["Decrease","Remain the same","Only affect the CO2 system slightly"]],
+["Decreased blood pH (more H+) causes breathing rate to:","Increase",["Decrease","Remain unchanged","Cause apnea"]],
+["Drug overdose commonly affects breathing by:","Suppressing the inspiratory (medullary) center",["Stimulating the pneumotaxic center","Increasing chemoreceptor sensitivity","Enhancing the Hering-Breuer reflex"]],
+["Voluntary control of breathing (e.g. during singing) originates from the:","Cerebral cortex",["Medulla","Pons","Carotid bodies"]]
+];
+
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+let quizScore=0, quizAnswered=0;
+function buildQuiz(){
+  quizScore=0; quizAnswered=0;
+  document.getElementById('quiz-score').textContent='0';
+  document.getElementById('quiz-total').textContent=quizData.length;
+  document.getElementById('quiz-answered').textContent='0';
+  document.getElementById('quiz-summary').classList.remove('active');
+  document.getElementById('quiz-list').classList.add('active');
+
+  const list=document.getElementById('quiz-list');
+  list.innerHTML='';
+  quizData.forEach((item,qi)=>{
+    const [question, correct, wrongs]=item;
+    const options=shuffle([correct, ...wrongs]);
+    const card=document.createElement('div');
+    card.className='q-card';
+    card.innerHTML=`<div class="q-num">Question ${qi+1} of ${quizData.length}</div><div class="q-text">${question}</div>`;
+    options.forEach(opt=>{
+      const b=document.createElement('button');
+      b.className='q-opt';
+      b.textContent=opt;
+      b.addEventListener('click',()=>{
+        const allBtns=card.querySelectorAll('.q-opt');
+        allBtns.forEach(x=>x.disabled=true);
+        if(opt===correct){
+          b.classList.add('correct');
+          quizScore++;
+        }else{
+          b.classList.add('wrong');
+          allBtns.forEach(x=>{ if(x.textContent===correct) x.classList.add('correct'); });
+        }
+        quizAnswered++;
+        document.getElementById('quiz-score').textContent=quizScore;
+        document.getElementById('quiz-answered').textContent=quizAnswered;
+        if(quizAnswered===quizData.length){
+          setTimeout(()=>{
+            document.getElementById('quiz-final').textContent=`${quizScore} / ${quizData.length}`;
+            document.getElementById('quiz-summary').classList.add('active');
+          },400);
+        }
+      });
+      card.appendChild(b);
+    });
+    list.appendChild(card);
+  });
+}
+document.getElementById('quiz-restart').addEventListener('click', buildQuiz);
+document.getElementById('quiz-again').addEventListener('click', buildQuiz);
+buildQuiz();
+</script>
+</body>
+</html>
