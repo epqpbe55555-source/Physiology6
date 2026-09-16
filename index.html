@@ -633,6 +633,11 @@ footer b{color:var(--ink);}
     <h2>Flash Cards</h2>
     <p>Tap a card to flip it. Work through the full deck or shuffle for random review.</p>
   </div>
+  <div class="tabs-inner" id="fc-levels" style="padding:0 0 16px;flex-wrap:wrap;overflow-x:visible;">
+    <button class="tab-btn active" data-level="easy">Level 1 · Easy (60)</button>
+    <button class="tab-btn" data-level="medium">Level 2 · Medium (50)</button>
+    <button class="tab-btn" data-level="hard">Level 3 · Hard (40)</button>
+  </div>
   <div class="fc-wrap">
     <div class="fc-progress" id="fc-progress">1 / 1</div>
     <div class="fc-stage">
@@ -653,7 +658,12 @@ footer b{color:var(--ink);}
 <section id="quiz" class="panel">
   <div class="section-head">
     <h2>Quiz Bank</h2>
-    <p>30+ questions. Answer order is randomized every attempt.</p>
+    <p>150 questions across three difficulty levels. Answer order is randomized every attempt.</p>
+  </div>
+  <div class="tabs-inner" id="quiz-levels" style="padding:0 0 16px;flex-wrap:wrap;overflow-x:visible;">
+    <button class="tab-btn active" data-level="easy">Level 1 · Easy (60)</button>
+    <button class="tab-btn" data-level="medium">Level 2 · Medium (50)</button>
+    <button class="tab-btn" data-level="hard">Level 3 · Hard (40)</button>
   </div>
   <div class="quiz-top">
     <div class="quiz-score">Score: <b id="quiz-score">0</b> / <span id="quiz-total">0</span> · Answered: <span id="quiz-answered">0</span></div>
@@ -676,8 +686,9 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 
 /* ---------- Tabs ---------- */
 document.querySelectorAll('.tab-btn').forEach(btn=>{
+  if(!btn.dataset.tab) return; /* skip difficulty-level buttons (fc-levels / quiz-levels) */
   btn.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b=>b.classList.remove('active'));
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(btn.dataset.tab).classList.add('active');
@@ -790,48 +801,327 @@ document.querySelectorAll('#diagrams .hotspot[data-node]').forEach(h=>{
 });
 
 /* ---------- Flashcards ---------- */
-const flashData=[
-  ['Upper respiratory tract','Nasal cavity, pharynx, and associated structures'],
-  ['Lower respiratory tract','Larynx, trachea, bronchi, and lungs'],
-  ['Respiratory unit (5 parts)','Respiratory bronchioles, alveolar ducts, antrum, alveolar sacs, alveoli'],
-  ['Number of alveoli','~700 million'],
-  ['Primary inspiratory muscle','Diaphragm'],
-  ['Primary expiratory muscle','Internal intercostal muscles'],
-  ['Accessory inspiratory muscles','Sternomastoid, scaleni, anterior serrati, elevators of scapula, pectorals'],
-  ['Accessory expiratory muscles','Abdominal muscles'],
-  ['Tidal Volume (TV)','0.5 L — normal volume moved per breath'],
-  ['Inspiratory Reserve Volume (IRV)','2.1–3.2 L — extra volume inhaled after normal tidal breath'],
-  ['Expiratory Reserve Volume (ERV)','1.0–2.0 L — extra volume exhaled after normal tidal breath'],
-  ['Residual Volume (RV)','1.2 L — air remaining after maximal forced exhalation'],
-  ['Inspiratory Capacity (IC)','TV + IRV'],
-  ['Functional Residual Capacity (FRC)','ERV + RV'],
-  ['Vital Capacity (VC)','TV + IRV + ERV'],
-  ['Total Lung Capacity (TLC)','TV + IRV + ERV + RV ≈ 6.0 L'],
-  ['Anatomical dead space','Airway regions with no gas exchange'],
-  ['Alveolar dead space','Non-functional alveoli'],
-  ['Alveolar Ventilation Rate (AVR)','Breath rate × (TV − dead space); normal ≈ 4.2 L/min'],
-  ['Minute Respiratory Volume (MRV)','Total volume in/out per minute; resting ≈ 6 L/min'],
-  ['Obstructive pulmonary disease','Increased resistance to airflow (asthma, bronchitis)'],
-  ['Restrictive pulmonary disorder','Decrease in total lung capacity (TB, polio)'],
-  ['O2 transport in blood','3% dissolved, 97% bound to hemoglobin'],
-  ['CO2 transport in blood','7% dissolved, negligible as carbonic acid, 63% as bicarbonate, 30% as carbamino compounds'],
-  ['Chloride shift','Cl⁻ moves opposite HCO3⁻ across the RBC membrane to prevent osmotic imbalance'],
-  ['Bohr Effect','Lower blood pH decreases Hb affinity for O2, favoring O2 release to tissues'],
-  ['Effect of higher temperature on Hb affinity','Decreases affinity (right shift)'],
-  ['Effect of higher DPG on Hb affinity','Decreases affinity (right shift)'],
-  ['External respiration O2 gradient','Alveolar 104 mmHg → blood 40 mmHg'],
-  ['Internal respiration CO2 gradient','Tissue >45 mmHg → blood 40 mmHg'],
-  ['Effect of low alveolar O2 on vessels','Vasoconstriction'],
-  ['Effect of high alveolar CO2 on bronchioles','Bronchodilation'],
-  ['Dorsal Respiratory Group (DRG)','Medullary inspiratory center; drives rhythmic breathing'],
-  ['Ventral Respiratory Group (VRG)','Medullary expiratory center; active in forced expiration'],
-  ['Pneumotaxic center','Pons; causes shorter, shallower, quicker breaths'],
-  ['Apneustic center','Pons; causes longer, deeper, slower breaths'],
-  ['Hering-Breuer reflex','Vagal stretch reflex from the visceral pleura that limits lung over-inflation'],
-  ['Central chemoreceptors','Located in the medulla; sense CO2/H+'],
-  ['Peripheral chemoreceptors','Carotid and aortic bodies; mainly sense O2'],
-  ['Effect of decreased blood pH on breathing','Increases breathing rate']
+const flashDataEasy=[
+  ["Components of the Respiratory Tract", "Nasal cavity, pharynx, larynx, trachea, bronchi, and lungs"],
+  ["Upper respiratory tract includes", "Nasal cavity, pharynx, and associated structures"],
+  ["Lower respiratory tract includes", "Larynx, trachea, bronchi, and lungs"],
+  ["Respiratory unit definition", "The terminal portion of the Respiratory Tract"],
+  ["Five parts of the respiratory unit", "Respiratory bronchioles, alveolar ducts, antrum, alveolar sacs, alveoli"],
+  ["Number of alveoli in human lungs", "About 700 million"],
+  ["Function of alveoli", "Exchange O2 and CO2 with the surrounding blood capillaries"],
+  ["1st Respiratory Function", "Pulmonary Ventilation"],
+  ["2nd Respiratory Function", "Diffusion of O2 and CO2 between the alveoli and the blood"],
+  ["3rd Respiratory Function", "Transportation of O2 & CO2 in the blood & body fluids to & from tissue cells"],
+  ["4th Respiratory Function", "Regulation of Ventilation"],
+  ["Non-Respiratory Function: sense/speech", "Olfaction, Vocalization"],
+  ["Non-Respiratory Function: protection", "Defense Mechanism"],
+  ["Non-Respiratory Function: clotting", "Anticoagulant Function"],
+  ["Non-Respiratory Function: heat/acid-base", "Regulation of Body Temperature & Acid Base Balance"],
+  ["Non-Respiratory Function: fluids", "Maintenance of Water balance"],
+  ["Non-Respiratory Function: enzyme", "Secretion of ACE (Angiotensin Converting Enzyme)"],
+  ["Primary Inspiratory muscle", "Diaphragm"],
+  ["Accessory Inspiratory muscles", "Sternomastoid, Scaleni, Anterior Serrati, Elevators of Scapula & Pectorals"],
+  ["Primary Expiratory muscle", "Internal Intercostal muscles"],
+  ["Accessory Expiratory muscle", "Abdominal muscles"],
+  ["Diaphragm action during inspiration", "Contracts, increasing thoracic cavity size in the superior-inferior dimension"],
+  ["External intercostal action during inspiration", "Contract, expanding the lateral & anterior-posterior dimension"],
+  ["Volume change during normal inspiration", "Increases by about 0.5 liter"],
+  ["Pulmonary pressure during inspiration", "Decreases to about −1 mmHg"],
+  ["Cause of quiet expiration", "Simple elasticity (elastic recoil) of the lungs"],
+  ["Muscles used in forced expiration", "Abdominal wall muscles (obliques & transversus abdominis)"],
+  ["Normal respiratory rate", "12–20 breaths per minute"],
+  ["Pressure inside the lung", "760 mmHg"],
+  ["Factor holding lungs against the thorax wall #1", "Surface tension holding the visceral and parietal pleura together"],
+  ["Intrapulmonary vs intrapleural pressure", "Intrapulmonary pressure is ALWAYS slightly greater, by 4 mmHg"],
+  ["Atelectasis", "Collapsed lung caused by a hole in the pleura equalizing pressure"],
+  ["Pneumothorax", "Abnormal air in the intrapleural space that can cause a collapsed lung"],
+  ["Tidal Volume (TV)", "0.5 L — normal volume moved per breath"],
+  ["Inspiratory Reserve Volume (IRV)", "2.1–3.2 L — extra air inhaled after a normal tidal breath"],
+  ["Expiratory Reserve Volume (ERV)", "1.0–2.0 L — extra air exhaled after a normal tidal breath"],
+  ["Residual Volume (RV)", "1.2 L — air remaining after maximal forced exhalation"],
+  ["Inspiratory Capacity (IC) formula", "TV + IRV"],
+  ["Functional Residual Capacity (FRC) formula", "ERV + RV"],
+  ["Vital Capacity (VC) formula", "TV + IRV + ERV"],
+  ["Total Lung Capacity (TLC) formula", "TV + IRV + ERV + RV ≈ 6.0 L"],
+  ["Anatomical dead space", "All areas where gas exchange does not occur"],
+  ["Alveolar dead space", "Non-functional alveoli"],
+  ["Total dead space", "Anatomical dead space + Alveolar dead space"],
+  ["Spirometer", "Instrument that measures volume changes during breathing"],
+  ["Obstructive pulmonary disease examples", "Bronchitis or asthma"],
+  ["Restrictive pulmonary disorder examples", "TB or polio"],
+  ["Minute Respiratory Volume (MRV) at rest", "About 6 L per minute"],
+  ["Forced Vital Capacity (FVC)", "Total volume exhaled after forceful exhalation of a deep breath"],
+  ["Forced Expiratory Volume (FEV)", "Volume measured in 1-second intervals (FEV1...)"],
+  ["Alveolar Ventilation Rate (AVR) formula", "Breath rate × (TV − Dead space)"],
+  ["Normal AVR value", "4.2 L/min"],
+  ["O2 transport as simple solution", "3% (0.3 ml/100 ml)"],
+  ["O2 transport combined with Hb", "97%"],
+  ["CO2 transport as dissolved form", "7%"],
+  ["CO2 transport as carbonic acid", "Negligible"],
+  ["CO2 transport as bicarbonate", "63%"],
+  ["CO2 transport as carbamino compounds", "30%"],
+  ["Central chemoreceptors location", "Medulla"],
+  ["Peripheral chemoreceptors location", "Carotid and aortic bodies (large vessels of the neck)"],
 ];
+
+const flashDataMedium=[
+  ["Why does external intercostal contraction lower pulmonary pressure?", "It expands the thorax, increasing volume, which by Boyle's law decreases pressure so air flows in"],
+  ["How do the diaphragm and internal intercostals differ functionally?", "Diaphragm drives quiet inspiration; internal intercostals drive primary (active) expiration"],
+  ["Alveolar air per breath if TV=0.5L and dead space=150mL", "0.35 L actually reaches functioning alveoli each breath"],
+  ["Calculate AVR: rate=12/min, TV=500mL, dead space=150mL", "12 × (500−150) = 4200 mL/min = 4.2 L/min"],
+  ["Why is Vital Capacity less than Total Lung Capacity?", "VC excludes Residual Volume, the air that can never be voluntarily exhaled"],
+  ["What does FRC represent physiologically?", "The volume left in the lungs after a normal, passive exhalation (ERV + RV)"],
+  ["Why does pneumothorax cause lung collapse?", "It abolishes the negative intrapleural pressure that normally holds the lung against the chest wall"],
+  ["Why is intrapulmonary pressure always ~4 mmHg greater than intrapleural pressure?", "The lung's elastic recoil pulls inward, creating a pressure gradient that keeps alveoli open"],
+  ["Distinguish obstructive vs restrictive disease by TLC/airflow", "Obstructive = increased airway resistance; Restrictive = decreased Total Lung Capacity"],
+  ["Why does CO2 diffuse well despite a small pressure gradient (45→40mmHg)?", "CO2 is far more soluble than O2, so a small gradient still yields adequate diffusion"],
+  ["Why does pulmonary edema impair gas exchange?", "It increases alveolar membrane thickness, slowing diffusion"],
+  ["Why does emphysema impair gas exchange?", "It destroys alveolar walls, decreasing total alveolar surface area for exchange"],
+  ["Why does low alveolar O2 cause local vasoconstriction?", "Ventilation-perfusion coupling diverts blood away from poorly-ventilated alveoli toward better-ventilated ones"],
+  ["Why does high alveolar CO2 dilate that region's bronchioles?", "To increase airflow and washout of the excess CO2 from that lung region"],
+  ["What triggers the Hering-Breuer reflex and its purpose?", "Stretch of the visceral pleura as lungs expand, sensed via the vagus nerve, to prevent over-inflation"],
+  ["Compare the pneumotaxic and apneustic centers", "Pneumotaxic: shorter/shallower/quicker breaths; Apneustic: longer/deeper/slower breaths"],
+  ["Why does CO2 stimulate breathing more directly than a small O2 drop?", "CO2/H+ acts potently on central chemoreceptors; small O2 drops barely trigger peripheral chemoreceptors"],
+  ["State the Bohr effect linking pH and O2 release", "Lower pH (from CO2/H+ in tissues) decreases Hb-O2 affinity, releasing more O2 to tissues"],
+  ["Purpose of the chloride shift", "Exchanges Cl− for HCO3− across the RBC membrane to preserve electroneutrality/osmotic balance"],
+  ["Why does Hb bind O2 more tightly in the lungs than tissues?", "Lungs have lower temperature, higher pH, and lower CO2/H+, all favoring O2 binding"],
+  ["Why does rising DPG shift the curve right?", "DPG binds Hb and lowers O2 affinity, promoting O2 unloading to tissues"],
+  ["Which hormones raise DPG and what's the effect?", "Thyroxine, testosterone, epinephrine, NE increase RBC metabolism/DPG, causing a right shift"],
+  ["Why are accessory inspiratory muscles recruited?", "During exercise/disease, greater ventilatory demand needs thoracic expansion beyond the diaphragm alone"],
+  ["Why is a slight O2 decrease a weaker ventilatory trigger than a large one?", "Peripheral chemoreceptors strongly respond only once O2 falls substantially; small drops mainly affect the CO2 system"],
+  ["Relationship between medulla and pons in breathing rhythm", "Medulla generates the basic rhythm; the pons (pneumotaxic/apneustic centers) modulates its rate and depth"],
+  ["Why can the cortex override the medulla during singing?", "Voluntary cortical control can temporarily command respiratory muscles, overriding the automatic rhythm"],
+  ["Why does drug overdose suppress breathing?", "It suppresses the medullary inspiratory (Dorsal Respiratory Group) center"],
+  ["Distinguish anatomical from alveolar dead space", "Anatomical = conducting airways (trachea, bronchi); Alveolar = ventilated but unperfused alveoli (e.g., embolus)"],
+  ["Why does pulmonary embolism raise dead space clinically?", "The embolus blocks perfusion to a ventilated region, making it alveolar dead space"],
+  ["Why is FEV1 useful for diagnosing obstructive disease?", "Reduced air forcibly expelled in 1 second signals increased airway resistance"],
+  ["Why does surfactant matter beyond just elasticity for lung recoil?", "It lowers alveolar surface tension, letting alveoli assume the smallest stable shape for a given pressure"],
+  ["What does the age-related compliance curve difference imply?", "Older lungs (66–75yr) reach a given volume at lower transpulmonary pressure due to greater compliance"],
+  ["Compare work of inspiration vs quiet expiration on a pressure-volume loop", "Inspiration is active muscular work; quiet expiration is largely passive elastic recoil"],
+  ["Why does Hb buffering of H+ matter physiologically?", "It prevents large blood pH swings while CO2 is loaded and transported as bicarbonate"],
+  ["How does carbonic anhydrase speed CO2 transport?", "It rapidly catalyzes CO2 + H2O ↔ H2CO3 inside RBCs, enabling the bicarbonate pathway"],
+  ["Which pulmonary vessel carries deoxygenated blood, and why is this reversed vs systemic vessels?", "Pulmonary artery carries deoxygenated blood to the lungs — pulmonary circulation is reversed relative to systemic circulation"],
+  ["Why is ventilation-perfusion coupling efficient?", "It matches blood flow to well-ventilated alveoli and diverts it from poorly ventilated ones"],
+  ["Why does the 4 mmHg pressure gradient matter for lung inflation?", "It is the transmural pressure that keeps the lung's elastic tissue stretched open"],
+  ["Why is a large alveolar surface area (145 m²) important?", "It maximizes the rate of gas diffusion between alveoli and capillaries"],
+  ["Conceptually distinguish restrictive vs obstructive using FVC/FEV1 ratio", "Restrictive: FVC and TLC fall proportionally (normal ratio); Obstructive: FEV1 falls more than FVC (lower ratio)"],
+  ["Why does hyperventilation raise blood pH?", "Less CO2 means less carbonic acid formation, generating less H+, so pH rises"],
+  ["How does the Haldane effect complement the Bohr effect?", "Deoxygenated Hb binds CO2/H+ more readily, promoting CO2 loading exactly where O2 is unloaded"],
+  ["Why might a severely anemic patient have normal PaO2 but low O2 delivery?", "Most O2 is carried bound to Hb (97%); low Hb reduces O2-carrying capacity, not dissolved PaO2"],
+  ["Why does higher temperature enhance local O2 delivery?", "It lowers Hb-O2 affinity (right shift), releasing more O2 to warm, active tissue"],
+  ["What would happen without the Hering-Breuer reflex?", "Lungs could over-inflate during inspiration, since the stretch-inhibition signal to the medulla is lost"],
+  ["Why are peripheral chemoreceptors relatively insensitive to small O2 drops?", "So everyday PaO2 fluctuations don't unnecessarily drive ventilation"],
+  ["Why do emphysema patients rely more on hypoxic drive?", "Chronic CO2 retention desensitizes central chemoreceptors, shifting drive to peripheral O2 sensing"],
+  ["Why does exercise increase both rate and depth of breathing?", "Rising CO2/H+ and demand recruit both medullary rate control and inspiratory muscle depth control"],
+  ["Why does bicarbonate transport require red blood cells specifically?", "Carbonic anhydrase, needed to rapidly form bicarbonate, is located inside RBCs"],
+  ["Why is the epiglottis functionally important during swallowing, based on its location in the airway?", "It sits at the junction of pharynx/larynx/trachea, so it must cover the laryngeal opening to prevent food/liquid from entering the airway"],
+];
+
+const flashDataHard=[
+  ["Trace a CO2 molecule's full pathway from tissue to exhaled air, naming every transport form", "Tissue → diffuses into RBC/plasma → carbonic anhydrase forms H2CO3 → dissociates to HCO3− (63%, chloride shift to plasma) + H+ (buffered by Hb) OR binds Hb as carbamino compound (30%) OR stays dissolved (7%) → travels to lungs → reactions reverse as O2 binds Hb (Haldane effect) → HCO3− re-enters RBC, reforms CO2 → diffuses into alveolus → exhaled"],
+  ["Integrate the Bohr and Haldane effects at the tissue level", "CO2/H+ accumulation (Bohr effect) lowers Hb-O2 affinity, promoting O2 release; deoxygenated Hb (Haldane effect) binds CO2/H+ more readily, promoting CO2 uptake — the two effects reinforce each other"],
+  ["Predict curve shift and ventilatory response in severe metabolic acidosis with normal CO2", "Curve shifts RIGHT (Bohr effect from low pH), enhancing O2 unloading; peripheral/central input increases ventilation due to low pH independent of CO2"],
+  ["Explain the effect of a pulmonary embolus on PACO2 and dead space in the blocked region", "That region is ventilated but not perfused, so its PACO2 approaches 0 (like inspired air) and it becomes alveolar dead space, increasing total physiologic dead space"],
+  ["Calculate and interpret Vd/Vt given PaCO2=40, PECO2=20", "Vd/Vt = (40−20)/40 = 0.5 — half of each tidal breath does not participate in gas exchange"],
+  ["Why doesn't the lung over-collapse despite subatmospheric intrapulmonary pressure during inspiration?", "Intrapleural pressure becomes even more negative simultaneously, preserving the ~4 mmHg transmural gradient that keeps the lung expanded"],
+  ["Compare FRC/TLC/dead space changes in emphysema vs fibrosis", "Emphysema: increased FRC/TLC (air trapping, lost recoil) and increased dead space; Fibrosis: decreased TLC/FRC (reduced compliance) with little dead space change"],
+  ["Why is high-flow O2 risky in a chronic CO2 retainer?", "Central chemoreceptors are desensitized to chronic CO2; ventilation depends on hypoxic drive, so correcting hypoxia removes their main stimulus to breathe, worsening CO2 retention"],
+  ["Reconcile O2's large (104→40mmHg) vs CO2's small (45→40mmHg) alveolar gradient with adequate diffusion of both", "CO2's much greater solubility means a smaller gradient still yields sufficient diffusion; O2's low solubility requires a much larger gradient"],
+  ["How does ventilation-perfusion coupling respond around a large pulmonary embolus?", "The embolized region has no perfusion to redirect; blood flow is effectively concentrated in the remaining well-ventilated, well-perfused units"],
+  ["How do the Hering-Breuer reflex, pneumotaxic, and apneustic centers interact to end inspiration?", "The apneustic center prolongs inspiration by stimulating the medulla; the pneumotaxic center and vagal (Hering-Breuer) stretch signals inhibit the medulla, terminating inspiration at an appropriate volume"],
+  ["Why can rapid shallow breathing lower alveolar ventilation despite unchanged minute ventilation?", "Dead space per breath is fixed, so more frequent shallow breaths lose a larger fraction of each breath to dead space, lowering total AVR"],
+  ["Describe chloride shift direction changes between tissues and lungs", "In tissues, Cl− enters the RBC as HCO3− exits to plasma; in the lungs, Cl− exits as HCO3− re-enters the RBC to reform CO2"],
+  ["Predict the net Hb-O2 curve shift with high fever plus respiratory alkalosis", "Right shift (fever) competes with left shift (alkalosis); net direction depends on which effect dominates, showing temperature/pH/DPG act as independent, additive/competing modulators"],
+  ["Why can transfused blood with depleted 2,3-DPG impair tissue oxygenation despite normal saturation?", "Low DPG shifts the curve LEFT, increasing Hb-O2 affinity, so Hb holds O2 more tightly and releases less to tissues even though well-saturated"],
+  ["Why can forced expiration go below FRC while quiet expiration cannot?", "Quiet expiration relies only on passive elastic recoil, stopping at FRC; forced expiration actively recruits abdominal/internal intercostal muscles to exhale further toward RV"],
+  ["Why does supplemental O2 raise PaO2 sharply but barely raise total O2 content once Hb is saturated?", "With Hb ~100% saturated (carrying ~97% of O2), extra O2 only increases the small dissolved fraction (~3%), so O2 content rises only slightly"],
+  ["How do central and peripheral chemoreceptors interact when both CO2 and O2 abnormalities coexist?", "Central chemoreceptors normally dominate (CO2/H+); peripheral chemoreceptors become primary during significant hypoxemia; the medulla integrates both inputs for final ventilatory drive"],
+  ["Trace how emotional stress alters breathing per the described pathway", "The hypothalamus relays emotional/pain signals to the medullary respiratory centers, altering rate/depth independent of chemical (CO2/O2/pH) drive"],
+  ["Why is anatomical dead space relatively constant while alveolar dead space varies more across disease?", "Anatomical dead space is fixed by airway structure; alveolar dead space depends on variable perfusion mismatches (e.g., embolism)"],
+  ["If TLC is fixed but RV rises (air trapping), predict effects on IC and VC", "Since TLC = IC + FRC and FRC rises with RV, higher RV/FRC leaves less room for IC and lowers VC (TV+IRV+ERV)"],
+  ["Compare how edema and emphysema impair diffusion via different Fick's-law variables", "Edema increases the alveolar-capillary membrane thickness; emphysema decreases total surface area — both reduce diffusion but via different mechanisms"],
+  ["Explain the functional consequence of age-related compliance curve shifts", "Aging reduces elastic tissue, increasing compliance (lower pressure needed per volume) but also reducing elastic recoil needed for efficient passive expiration"],
+  ["Predict changes in intrapleural pressure and lung volume after an open (penetrating) chest wound", "Intrapleural pressure equalizes with atmospheric pressure, abolishing the negative pressure holding the lung open, causing collapse (atelectasis) via unopposed elastic recoil"],
+  ["Describe the integrated chemical response to moderate altitude exposure", "Peripheral chemoreceptors detect low PaO2 and stimulate ventilation; resulting hyperventilation lowers CO2, decreasing central chemoreceptor drive until acclimatization occurs"],
+  ["Why is Hb's buffering of H+ essential for the Bohr/Haldane effects without destabilizing blood pH?", "It keeps overall blood pH nearly constant while still permitting the local H+/pH shifts that drive O2 unloading and CO2 loading"],
+  ["Explain the shift from dorsal-only to dorsal+ventral respiratory group activity during exercise", "At rest, only the dorsal group cycles for quiet inspiration with passive expiration; with rising demand, the ventral group is recruited for active, forced expiration"],
+  ["Explain how a rightward Hb-O2 shift in exercising muscle benefits both O2 delivery and CO2 removal", "Right shift (heat, low pH, high DPG) unloads more O2 locally (Bohr effect); the resulting deoxyhemoglobin also carries more CO2/H+ (Haldane effect), aiding CO2 removal from the same tissue"],
+  ["Why does FEV1/FVC ratio distinguish obstructive from restrictive disease better than FEV1 alone?", "In restrictive disease both FEV1 and FVC fall proportionally (normal ratio); in obstructive disease FEV1 falls disproportionately more, lowering the ratio"],
+  ["Explain the balance between apneustic and pneumotaxic centers in setting rhythm duration", "The apneustic center promotes sustained inspiration; the pneumotaxic center periodically interrupts/limits it, and their balance sets inspiratory duration and rate"],
+  ["Explain why membrane thickness and surface area are independently altered by different diseases", "Diffusion depends on surface area and inversely on thickness (Fick's law); emphysema selectively reduces area while edema/fibrosis selectively increases thickness"],
+  ["Predict the ventilatory deficit if only peripheral chemoreceptors were destroyed", "CO2/H+-driven ventilation via central chemoreceptors remains largely normal, but the reflex ventilatory response to significant hypoxemia is lost"],
+  ["Why is AVR more clinically meaningful than minute ventilation for gas exchange adequacy?", "Minute ventilation includes dead space air that never reaches functional alveoli, so it can look normal even when effective alveolar gas exchange is inadequate"],
+  ["Explain the mechanistic link between hypoventilation, rising PaCO2, and respiratory acidosis at the chemoreceptor level", "Rising PaCO2 crosses into CSF, generating H+ via carbonic anhydrase, stimulating central chemoreceptors to increase ventilation; if hypoventilation persists, PaCO2/H+ keep rising, producing respiratory acidosis"],
+  ["Explain, via Laplace's law, why surfactant is critical for small alveoli specifically", "Smaller alveoli generate higher collapsing pressure for a given surface tension; surfactant reduces tension more in smaller alveoli, equalizing pressures and preventing their collapse into larger ones"],
+  ["Why is suppression of the medullary inspiratory center more dangerous than suppression of pontine centers?", "The medulla generates the basic rhythmic drive to breathe; suppressing it can stop ventilation entirely, whereas pontine centers only modulate an already-generated rhythm"],
+  ["Explain why fibrosis shows reduced diffusion/TLC but normal or increased FEV1/FVC ratio", "Fibrosis thickens the membrane and stiffens lung tissue (reducing diffusion and TLC) without primarily raising airway resistance, so FEV1 falls proportionally with FVC"],
+  ["Explain the chemical cascade behind dizziness from hyperventilation-induced hypocapnia", "Low CO2 reduces H2CO3/H+ formation, raising blood pH; this shifts the Hb-O2 curve LEFT (increased affinity), impairing O2 unloading to tissues like the brain despite normal/high PaO2"],
+  ["Explain the combined ventilatory effect of simultaneous low pH, high CO2, and moderately low O2", "All three chemical stimuli act synergistically on the medulla, producing a greater increase in ventilation than any single stimulus alone"],
+  ["Why does the total dead space equation matter especially in COPD or pulmonary embolism?", "Alveolar dead space rises substantially above baseline in these diseases, so anatomical dead space alone underestimates true dead space, overestimating effective alveolar ventilation if uncorrected"],
+];
+
+const quizDataEasy=[
+  ["Which structures together make up the Respiratory Tract?", "Nasal cavity, pharynx, larynx, trachea, bronchi, and lungs", ["Only the lungs and alveoli", "Only the nasal cavity and pharynx", "Trachea and diaphragm only"]],
+  ["The upper respiratory tract consists of:", "Nasal cavity, pharynx, and associated structures", ["Larynx, trachea, and bronchi", "Bronchi and lungs", "Trachea and lungs only"]],
+  ["The lower respiratory tract consists of:", "Larynx, trachea, bronchi, and lungs", ["Nasal cavity and pharynx", "Nasal cavity only", "Pharynx and larynx only"]],
+  ["The respiratory unit is defined as:", "The terminal portion of the respiratory tract", ["The upper respiratory tract", "The nasal cavity and pharynx", "The trachea and bronchi"]],
+  ["Which of the following is part of the respiratory unit?", "Alveolar ducts", ["Trachea", "Pharynx", "Larynx"]],
+  ["Approximately how many alveoli are there in human lungs?", "About 700 million", ["About 7 million", "About 70 thousand", "About 7 billion"]],
+  ["The main function of alveoli is to:", "Exchange O2 and CO2 with surrounding blood capillaries", ["Produce mucus", "Warm and humidify air", "Filter inhaled particles"]],
+  ["Which is one of the four respiratory functions listed?", "Pulmonary Ventilation", ["Olfaction", "Vocalization", "Anticoagulant function"]],
+  ["Diffusion of O2 and CO2 occurs between:", "The alveoli and the blood", ["The nose and pharynx", "The trachea and bronchi", "The heart and lungs only"]],
+  ["Which is a non-respiratory function of the respiratory system?", "Olfaction and vocalization", ["Pulmonary ventilation", "Diffusion of gases", "Transportation of gases"]],
+  ["The respiratory system secretes which enzyme?", "ACE (Angiotensin Converting Enzyme)", ["Carbonic anhydrase", "Pepsin", "Amylase"]],
+  ["The primary muscle of inspiration is the:", "Diaphragm", ["Internal intercostals", "Abdominal muscles", "Sternocleidomastoid"]],
+  ["The primary muscle of expiration is:", "Internal intercostal muscles", ["Diaphragm", "External intercostals", "Sternomastoid"]],
+  ["Which of these is an accessory inspiratory muscle?", "Sternomastoid", ["Internal intercostals", "Abdominal obliques", "Transversus abdominis"]],
+  ["Accessory expiratory muscles include:", "Abdominal muscles", ["Diaphragm", "External intercostals", "Scaleni"]],
+  ["During inspiration, thoracic volume increases by about:", "0.5 liter", ["0.1 liter", "2.0 liters", "5.0 liters"]],
+  ["During inspiration, intrapulmonary pressure drops to about:", "−1 mmHg", ["−10 mmHg", "+5 mmHg", "−50 mmHg"]],
+  ["Quiet expiration occurs due to:", "Simple elastic recoil of the lungs", ["Active contraction of the diaphragm", "Contraction of abdominal muscles", "Contraction of external intercostals"]],
+  ["Forced expiration involves active contraction of:", "Abdominal wall muscles (obliques & transversus abdominis)", ["Diaphragm", "External intercostals", "Sternocleidomastoid"]],
+  ["Normal respiratory rate is:", "12–20 breaths per minute", ["40–60 breaths per minute", "1–5 breaths per minute", "25–35 breaths per minute"]],
+  ["Normal pressure inside the lung is:", "760 mmHg", ["40 mmHg", "104 mmHg", "1000 mmHg"]],
+  ["What holds the visceral and parietal pleura together?", "Surface tension", ["Bone structure", "Muscle contraction", "Cartilage rings"]],
+  ["Intrapulmonary pressure is normally how many mmHg greater than intrapleural pressure?", "4 mmHg", ["40 mmHg", "1 mmHg", "100 mmHg"]],
+  ["A collapsed lung due to a hole in the pleura is called:", "Atelectasis", ["Emphysema", "Pneumonia", "Bronchitis"]],
+  ["Abnormal air in the intrapleural space is called:", "Pneumothorax", ["Atelectasis", "Pulmonary edema", "Pleural effusion"]],
+  ["Tidal Volume (TV) is approximately:", "0.5 L", ["1.2 L", "2.0 L", "3.0 L"]],
+  ["Inspiratory Reserve Volume (IRV) range is:", "2.1–3.2 L", ["0.5 L", "1.2 L", "6.0 L"]],
+  ["Expiratory Reserve Volume (ERV) range is:", "1.0–2.0 L", ["2.1–3.2 L", "0.5 L", "4.0 L"]],
+  ["Residual Volume (RV) is approximately:", "1.2 L", ["0.5 L", "2.0 L", "6.0 L"]],
+  ["Inspiratory Capacity (IC) equals:", "TV + IRV", ["TV + ERV", "ERV + RV", "TV + IRV + ERV"]],
+  ["Functional Residual Capacity (FRC) equals:", "ERV + RV", ["TV + IRV", "TV + ERV", "TV + IRV + ERV + RV"]],
+  ["Vital Capacity (VC) equals:", "TV + IRV + ERV", ["TV + IRV + ERV + RV", "ERV + RV", "TV + RV"]],
+  ["Total Lung Capacity (TLC) is approximately:", "6.0 L", ["3.0 L", "1.2 L", "10.0 L"]],
+  ["Anatomical dead space refers to:", "Areas where gas exchange does not occur", ["Non-functional alveoli only", "The total lung capacity", "The residual volume"]],
+  ["Alveolar dead space refers to:", "Non-functional alveoli", ["The trachea and bronchi", "The nasal cavity", "The pharynx"]],
+  ["Total dead space equals:", "Anatomical + Alveolar dead space", ["TV + IRV", "ERV + RV", "TLC − VC"]],
+  ["A spirometer is used to:", "Measure volume changes during breathing", ["Measure blood pressure", "Measure heart rate", "Measure blood oxygen saturation"]],
+  ["Obstructive pulmonary disease is exemplified by:", "Bronchitis or asthma", ["TB or polio", "Pneumothorax", "Atelectasis"]],
+  ["Restrictive pulmonary disorders are exemplified by:", "TB or polio", ["Bronchitis or asthma", "Emphysema", "Pneumothorax"]],
+  ["Normal Minute Respiratory Volume (MRV) at rest is:", "6 L per minute", ["4.2 L per minute", "0.5 L per minute", "12 L per minute"]],
+  ["Forced Vital Capacity (FVC) is:", "Total volume exhaled after forceful exhalation of a deep breath", ["Volume inhaled after a normal breath", "Air remaining after exhalation", "Volume moved per minute"]],
+  ["FEV stands for:", "Forced Expiratory Volume", ["Functional Expiratory Volume", "Forced Elastic Volume", "Functional Elastic Ventilation"]],
+  ["The formula for Alveolar Ventilation Rate (AVR) is:", "Breath rate × (TV − dead space)", ["Breath rate × TV", "TV ÷ dead space", "Breath rate ÷ TV"]],
+  ["Normal AVR value is approximately:", "4.2 L/min", ["6.0 L/min", "0.5 L/min", "12 L/min"]],
+  ["What percentage of O2 is transported dissolved in simple solution?", "3%", ["97%", "63%", "30%"]],
+  ["What percentage of O2 is transported combined with hemoglobin?", "97%", ["3%", "63%", "7%"]],
+  ["What percentage of CO2 is transported dissolved?", "7%", ["63%", "30%", "97%"]],
+  ["What percentage of CO2 is transported as bicarbonate?", "63%", ["7%", "30%", "3%"]],
+  ["What percentage of CO2 is transported as carbamino compounds?", "30%", ["63%", "7%", "97%"]],
+  ["CO2 transported as carbonic acid is:", "Negligible", ["The majority form (63%)", "Equal to bicarbonate", "30%"]],
+  ["Central chemoreceptors are located in the:", "Medulla", ["Carotid bodies", "Aortic bodies", "Pons"]],
+  ["Peripheral chemoreceptors are located in:", "Carotid and aortic bodies", ["The medulla", "The pons", "The hypothalamus"]],
+  ["The Dorsal Respiratory Group is also known as the:", "Inspiratory Center", ["Expiratory Center", "Pneumotaxic Center", "Apneustic Center"]],
+  ["The Ventral Respiratory Group is also known as the:", "Expiratory Center", ["Inspiratory Center", "Apneustic Center", "Chemoreceptor Center"]],
+  ["The pneumotaxic center is located in the:", "Pons", ["Medulla", "Hypothalamus", "Cerebral cortex"]],
+  ["Normal resting breathing rate (Eupnea) is:", "12 per minute", ["30 per minute", "60 per minute", "4 per minute"]],
+  ["Which structure allows voluntary control of breathing, such as during singing?", "Cerebral cortex", ["Medulla", "Pons", "Carotid bodies"]],
+  ["The hypothalamus influences breathing mainly by relaying:", "Emotion and pain signals", ["Blood glucose signals", "Visual signals", "Auditory signals"]],
+  ["Total surface area of a healthy lung for gas exchange is about:", "145 square meters", ["14.5 square meters", "1450 square meters", "45 square meters"]],
+  ["Alveolar membrane thickness is approximately:", "0.5–1.0 micron", ["5–10 microns", "10–20 microns", "0.05–0.1 micron"]],
+];
+
+const quizDataMedium=[
+  ["If breath rate=12/min, TV=500mL, dead space=150mL, what is the AVR?", "4.2 L/min", ["6.0 L/min", "1.8 L/min", "8.4 L/min"]],
+  ["Given PaCO2=40 and PECO2=20, what is the physiologic dead space fraction (Vd/Vt)?", "0.5", ["0.25", "0.75", "1.0"]],
+  ["Why does vital capacity exclude residual volume?", "Because RV cannot be voluntarily exhaled", ["Because RV is part of dead space", "Because RV equals TLC", "Because RV is measured by spirometry only"]],
+  ["FRC physiologically represents:", "The volume remaining after a normal, passive exhalation", ["The volume after maximal forced exhalation", "The maximum volume that can be inhaled", "The total volume moved during breathing"]],
+  ["Why does pneumothorax cause lung collapse?", "It abolishes the negative intrapleural pressure holding the lung open", ["It increases surfactant production", "It increases alveolar surface area", "It decreases airway resistance"]],
+  ["Why is intrapulmonary pressure normally ~4 mmHg greater than intrapleural pressure?", "The lung's elastic recoil creates this pressure difference, keeping alveoli open", ["The diaphragm actively pumps air", "Surfactant increases pressure", "The chloride shift regulates it"]],
+  ["Obstructive vs restrictive disease is best distinguished by:", "Obstructive increases airway resistance; restrictive decreases TLC", ["Obstructive decreases TLC; restrictive increases resistance", "Both decrease TLC equally", "Both increase resistance equally"]],
+  ["Why does CO2 diffuse adequately across the alveolar membrane despite only a ~5 mmHg gradient?", "CO2 is far more soluble than O2", ["CO2 molecules are smaller than O2", "CO2 uses active transport", "CO2 has a larger overall gradient than O2"]],
+  ["Pulmonary edema impairs gas exchange by:", "Increasing alveolar membrane thickness", ["Decreasing alveolar surface area", "Increasing airway resistance", "Decreasing dead space"]],
+  ["Emphysema impairs gas exchange by:", "Decreasing total alveolar surface area", ["Increasing membrane thickness", "Increasing airway resistance only", "Decreasing dead space"]],
+  ["Low O2 in an alveolus causes local pulmonary vasoconstriction because it:", "Diverts blood toward better-ventilated regions, optimizing gas exchange", ["Increases surfactant secretion", "Increases bronchiole diameter", "Has no functional purpose"]],
+  ["High CO2 in an alveolus dilates its bronchioles in order to:", "Increase airflow and washout of the excess CO2", ["Decrease blood flow to that region", "Trigger bronchoconstriction", "Reduce ventilation"]],
+  ["The Hering-Breuer reflex is triggered by:", "Stretch of the visceral pleura, sensed via the vagus nerve", ["A drop in blood pH", "Chemoreceptor stimulation by CO2", "Cortical voluntary signals"]],
+  ["Compared to the apneustic center, the pneumotaxic center produces:", "Shorter, shallower, quicker breaths", ["Longer, deeper, slower breaths", "No change in breathing", "Complete apnea"]],
+  ["Why does increased CO2 stimulate ventilation more directly than a slight O2 decrease?", "CO2/H+ acts potently on central chemoreceptors, while small O2 drops barely affect peripheral chemoreceptors", ["CO2 has no chemoreceptor pathway", "O2 always dominates ventilatory control", "CO2 only affects peripheral chemoreceptors"]],
+  ["The Bohr effect describes how:", "Lower pH decreases hemoglobin's affinity for oxygen", ["Higher pH decreases affinity", "Higher DPG increases affinity", "Temperature has no effect on affinity"]],
+  ["The chloride shift exists mainly to:", "Maintain electroneutrality/osmotic balance in RBCs as bicarbonate moves", ["Increase oxygen affinity", "Directly regulate breathing rate", "Produce carbonic acid"]],
+  ["Why does hemoglobin have higher O2 affinity in the lungs than in the tissues?", "Lower temperature, higher pH, and lower CO2/H+ in the lungs favor O2 binding", ["Higher temperature and lower pH favor binding", "DPG is higher in the lungs", "Hemoglobin concentration is higher in the lungs"]],
+  ["Increased DPG shifts the Hb-O2 curve:", "Right, decreasing affinity", ["Left, increasing affinity", "No shift occurs", "It only affects CO2 transport"]],
+  ["Which hormones increase RBC DPG production and cause a right shift?", "Thyroxine, testosterone, epinephrine, and norepinephrine", ["Insulin and glucagon", "Cortisol only", "Estrogen and progesterone"]],
+  ["Accessory inspiratory muscles are recruited mainly during:", "Exercise or pulmonary disease requiring greater ventilatory demand", ["Normal quiet breathing at rest", "Sleep only", "Voluntary breath-holding"]],
+  ["A large decrease in O2 affects ventilation by:", "Significantly increasing ventilation via peripheral chemoreceptors", ["Decreasing ventilation", "Having no effect", "Only affecting the CO2 system slightly"]],
+  ["The medulla generates the basic breathing rhythm, while the pons:", "Modulates the rate and depth of that rhythm", ["Generates the rhythm independently", "Has no role in breathing", "Only controls voluntary breathing"]],
+  ["The cortex can override the medulla during singing because:", "Voluntary control can temporarily command respiratory muscles", ["The medulla is inactive during singing", "The pons blocks the medulla", "Chemoreceptors are disabled during speech"]],
+  ["Drug overdose commonly suppresses breathing by acting on the:", "Medullary inspiratory (Dorsal Respiratory Group) center", ["Pneumotaxic center only", "Peripheral chemoreceptors only", "Cerebral cortex only"]],
+  ["Compared to anatomical dead space, alveolar dead space is:", "More variable, changing with perfusion mismatches like pulmonary embolism", ["Always fixed and unchanging", "Located only in the nasal cavity", "Equal to total lung capacity"]],
+  ["A pulmonary embolus increases alveolar dead space because that region becomes:", "Ventilated but not perfused", ["Perfused but not ventilated", "Neither ventilated nor perfused", "Both ventilated and perfused normally"]],
+  ["Reduced FEV1 with relatively preserved FVC most suggests:", "Obstructive pulmonary disease", ["Restrictive pulmonary disease", "Normal lung function", "Pulmonary embolism"]],
+  ["The fluid film (surfactant) on alveoli functions to:", "Allow alveoli to assume the smallest stable shape for a given pressure", ["Increase surface tension", "Block gas diffusion", "Increase dead space"]],
+  ["Older lungs (66–75 yr) reach a given lung volume at transpulmonary pressures that are:", "Lower than younger lungs, due to increased compliance", ["Higher than younger lungs", "Identical to younger lungs", "Unrelated to compliance"]],
+  ["On a pressure-volume loop, quiet expiration is mainly:", "Passive, driven by elastic recoil", ["Active, driven by internal intercostals", "Active, driven by abdominal muscles", "Driven equally by inspiratory and expiratory muscles"]],
+  ["Hemoglobin's buffering of H+ during CO2 transport primarily serves to:", "Prevent large swings in blood pH", ["Increase CO2 solubility", "Increase the dissolved O2 fraction", "Reduce chloride shift activity"]],
+  ["Carbonic anhydrase enables rapid CO2 transport by:", "Catalyzing CO2 + H2O ↔ H2CO3 inside RBCs", ["Directly binding O2 to hemoglobin", "Producing surfactant", "Regulating the chloride shift alone"]],
+  ["In pulmonary circulation, the pulmonary artery carries:", "Deoxygenated blood to the lungs", ["Oxygenated blood to the lungs", "Oxygenated blood to the heart", "Deoxygenated blood to the tissues"]],
+  ["Ventilation-perfusion coupling improves gas exchange efficiency by:", "Matching blood flow to well-ventilated alveoli", ["Matching blood flow to poorly-ventilated alveoli", "Equalizing flow regardless of ventilation", "Increasing dead space uniformly"]],
+  ["The 4 mmHg pressure difference between intrapulmonary and intrapleural pressure is important because it:", "Keeps the lung's elastic tissue stretched open", ["Actively pumps air into alveoli", "Produces surfactant", "Regulates chemoreceptor sensitivity"]],
+  ["A large total alveolar surface area (145 m²) is physiologically important because it:", "Maximizes the rate of gas diffusion", ["Minimizes blood flow", "Increases dead space", "Decreases ventilation efficiency"]],
+  ["Hyperventilation (excess CO2 loss) raises blood pH because:", "Less CO2 means less carbonic acid and less H+ generated", ["More CO2 is retained", "Bicarbonate is destroyed", "Hemoglobin releases more H+"]],
+  ["The Haldane effect complements the Bohr effect because:", "Deoxygenated hemoglobin binds CO2/H+ more readily, matching where O2 is unloaded", ["Both effects only occur in the lungs", "The Haldane effect opposes O2 unloading", "The Haldane effect has no relation to CO2"]],
+  ["A patient with severe anemia typically has normal PaO2 but reduced O2 delivery because:", "Most O2 is carried bound to hemoglobin, and low Hb reduces carrying capacity", ["Dissolved O2 always compensates fully", "Anemia increases Hb-O2 affinity", "Anemia has no effect on O2 transport"]],
+  ["Higher tissue temperature enhances local O2 delivery mainly by:", "Lowering Hb-O2 affinity (right shift)", ["Raising Hb-O2 affinity (left shift)", "Increasing dissolved O2 only", "Decreasing blood flow to the area"]],
+  ["Without the Hering-Breuer reflex, the lungs would be at risk of:", "Over-inflation during inspiration", ["Premature collapse during inspiration", "Increased surfactant production", "Decreased dead space"]],
+  ["Peripheral chemoreceptors are set with relatively low sensitivity to small O2 changes so that:", "Everyday PaO2 fluctuations don't unnecessarily drive ventilation", ["They can respond instantly to any O2 change", "CO2 changes are ignored", "Ventilation remains constant regardless of O2"]],
+  ["In chronic CO2 retainers, ventilatory drive shifts mainly to:", "Peripheral chemoreceptors sensing hypoxia", ["Central chemoreceptors sensing CO2", "The cortex exclusively", "The Hering-Breuer reflex"]],
+  ["Exercise increases both rate and depth of breathing because:", "Increased CO2/H+ and demand recruit both medullary rate control and inspiratory muscle depth control", ["Only the cortex controls exercise breathing", "Only peripheral chemoreceptors respond during exercise", "The pneumotaxic center alone controls exercise ventilation"]],
+  ["Bicarbonate is the dominant CO2 transport form but requires:", "Carbonic anhydrase located inside red blood cells", ["Hemoglobin binding directly to CO2", "The chloride shift occurring in plasma only", "Surfactant production"]],
+  ["Why does forced vital capacity differ conceptually from vital capacity measured slowly?", "FVC specifically measures volume during a forceful, rapid maximal exhalation", ["FVC and VC are always numerically identical by definition", "FVC excludes tidal volume", "FVC measures only residual volume"]],
+  ["A decrease in total lung capacity with normal airway resistance suggests:", "A restrictive disorder", ["An obstructive disorder", "Normal lung function", "Emphysema"]],
+  ["The main reason CO2 transport as carbonic acid is negligible is that:", "Most carbonic acid rapidly dissociates into bicarbonate and H+", ["Carbonic acid cannot form in blood", "CO2 does not react with water", "Hemoglobin blocks carbonic acid formation"]],
+  ["Why is minute ventilation alone not a reliable indicator of effective gas exchange?", "It includes dead space air that never reaches functional alveoli", ["It always equals alveolar ventilation", "It ignores tidal volume", "It measures only inspiratory volume"]],
+];
+
+const quizDataHard=[
+  ["Tracing a CO2 molecule from tissue to exhalation, which sequence is correct?", "Tissue → plasma/RBC → H2CO3 formation (carbonic anhydrase) → HCO3− (plasma, via chloride shift) or carbamino-Hb → lungs → reactions reverse → exhaled", ["Tissue → directly exhaled without blood transport", "Tissue → binds irreversibly to plasma proteins → excreted by kidneys only", "Tissue → converted to O2 in RBCs → exhaled"]],
+  ["How do the Bohr and Haldane effects reinforce each other at the tissue level?", "CO2/H+ lowers Hb-O2 affinity (Bohr, promoting O2 release) while deoxygenated Hb binds more CO2/H+ (Haldane, promoting CO2 uptake)", ["They act independently with no interaction", "The Bohr effect blocks the Haldane effect", "Both effects only occur in the lungs"]],
+  ["In a patient with severe metabolic acidosis and normal CO2, what happens to the Hb-O2 curve and ventilation?", "Curve shifts right (Bohr effect) and ventilation increases due to low pH sensed by chemoreceptors", ["Curve shifts left and ventilation decreases", "No change occurs in either", "Curve shifts right but ventilation decreases"]],
+  ["A pulmonary embolus blocks flow to a ventilated region. What happens to PACO2 there and to total dead space?", "PACO2 approaches 0 in that region, and total dead space increases (added alveolar dead space)", ["PACO2 rises sharply and dead space decreases", "No change occurs to either", "PACO2 stays at 40 mmHg and dead space is unaffected"]],
+  ["With PaCO2=40 and PECO2=20, what fraction of each tidal breath is wasted as dead space?", "50% (Vd/Vt = 0.5)", ["20%", "80%", "100%"]],
+  ["Why doesn't the lung over-collapse despite subatmospheric intrapulmonary pressure during inspiration?", "Intrapleural pressure becomes even more negative simultaneously, preserving the transmural pressure gradient", ["Surfactant actively inflates the alveoli", "The diaphragm physically holds the lung open", "Atmospheric pressure enters the pleural space"]],
+  ["How do FRC/TLC and dead space typically differ between emphysema and pulmonary fibrosis?", "Emphysema increases FRC/TLC and dead space; fibrosis decreases FRC/TLC with little dead space change", ["Both increase FRC/TLC equally", "Both decrease dead space equally", "Fibrosis increases FRC/TLC more than emphysema"]],
+  ["Why can giving high-flow O2 to a chronic CO2 retainer be dangerous?", "It removes their hypoxic drive (via desensitized peripheral chemoreceptors), which may worsen hypoventilation and CO2 retention", ["It always improves ventilation with no risk", "It directly damages the medulla", "It increases central chemoreceptor sensitivity acutely"]],
+  ["Why can CO2 diffuse adequately with only a ~5 mmHg gradient while O2 needs ~64 mmHg?", "CO2 is far more soluble in tissue fluid than O2", ["CO2 molecules pass through smaller pores", "CO2 uses active transport across the membrane", "The alveolar membrane is more permeable to O2"]],
+  ["How does ventilation-perfusion coupling respond to a large pulmonary embolus?", "Blood flow is effectively redirected to functioning, well-ventilated lung units since the embolized region has no perfusion to redirect from", ["Blood flow increases uniformly to all lung regions", "The embolized region receives increased ventilation to compensate", "No redistribution of blood flow occurs"]],
+  ["How do the apneustic center, pneumotaxic center, and Hering-Breuer reflex interact to end inspiration?", "The apneustic center prolongs inspiration, while the pneumotaxic center and vagal stretch signals inhibit the medulla to terminate it", ["All three centers promote continued inspiration", "The apneustic center alone terminates inspiration", "The Hering-Breuer reflex has no role in ending inspiration"]],
+  ["Why can rapid shallow breathing reduce alveolar ventilation even if minute ventilation is unchanged?", "A larger fraction of each smaller breath is lost to fixed dead space, reducing AVR", ["Dead space decreases with shallow breathing", "Minute ventilation always equals alveolar ventilation", "Shallow breathing has no effect on gas exchange"]],
+  ["What happens to chloride ions as bicarbonate exits red blood cells in the tissues, and what reverses in the lungs?", "Cl− moves into the RBC as HCO3− exits (tissues); in the lungs, Cl− moves back out as HCO3− re-enters", ["Cl− moves out with HCO3− in the tissues", "Chloride shift occurs only in the lungs", "Chloride ions are unrelated to bicarbonate movement"]],
+  ["In a patient with both high fever and respiratory alkalosis, the Hb-O2 curve shift is best described as:", "Opposing effects (fever shifts right, alkalosis shifts left) that compete, with net direction depending on magnitude", ["Always a strong right shift", "Always a strong left shift", "No net effect on the curve is possible"]],
+  ["Why can transfusion of stored blood with depleted 2,3-DPG impair tissue oxygenation despite normal Hb saturation?", "Low DPG shifts the curve left, increasing affinity so Hb releases less O2 to tissues", ["Low DPG shifts the curve right, releasing more O2", "Low DPG has no effect on affinity", "Low DPG increases dissolved O2 only"]],
+  ["Why can forced expiration reduce lung volume below FRC while quiet expiration cannot?", "Forced expiration recruits abdominal/internal intercostal muscles to actively compress the thorax beyond passive elastic recoil", ["Quiet expiration also uses abdominal muscles", "FRC is the lowest possible lung volume", "Forced expiration relies solely on elastic recoil"]],
+  ["Why does supplemental O2 raise PaO2 sharply but barely increase total O2 content when Hb is already saturated?", "Only the small dissolved O2 fraction (~3%) can increase further once Hb's ~97% carrying capacity is maximized", ["Hb can bind unlimited additional O2", "PaO2 has no relation to O2 content", "Dissolved O2 accounts for most O2 content"]],
+  ["When both hypercapnia and significant hypoxemia are present, ventilatory drive is best described as:", "A synergistic combination of central (CO2/H+) and peripheral (O2) chemoreceptor input, producing greater ventilation than either alone", ["Central chemoreceptors are completely disabled by hypoxemia", "Peripheral chemoreceptors override and disable central input", "The two inputs cancel each other out"]],
+  ["Emotional or painful stimuli can alter breathing pattern by acting via the:", "Hypothalamus relaying signals to the medullary respiratory centers", ["Direct action on peripheral chemoreceptors only", "The cerebellum exclusively", "The carotid sinus nerve only"]],
+  ["Why is anatomical dead space relatively constant while alveolar dead space varies significantly with disease?", "Anatomical dead space is fixed by airway structure; alveolar dead space depends on variable perfusion mismatches", ["Both are equally fixed by lung volume", "Anatomical dead space varies more than alveolar", "Neither changes with disease"]],
+  ["If TLC is fixed but residual volume rises due to air trapping, what happens to vital capacity?", "Vital capacity decreases, since higher RV/FRC leaves less room for TV+IRV+ERV within a fixed TLC", ["Vital capacity increases proportionally", "Vital capacity is unaffected by RV changes", "TLC must also increase to compensate"]],
+  ["How do pulmonary edema and emphysema differ in the specific diffusion variable each impairs?", "Edema increases membrane thickness; emphysema decreases surface area — both reduce diffusion via different mechanisms", ["Both impair diffusion by increasing thickness only", "Both impair diffusion by decreasing surface area only", "Neither affects diffusion capacity"]],
+  ["Why do older lungs reach a given volume at a lower transpulmonary pressure than younger lungs?", "Aging increases lung compliance due to reduced elastic tissue, though this also impairs passive recoil-driven expiration", ["Aging decreases compliance, requiring higher pressure", "Aging has no effect on compliance", "Older lungs have smaller total surface area only"]],
+  ["In an open (penetrating) pneumothorax, what immediately happens to intrapleural pressure and the lung?", "Intrapleural pressure equalizes with atmospheric pressure, and the lung collapses due to unopposed elastic recoil", ["Intrapleural pressure becomes more negative, and the lung over-expands", "No change occurs to pressure or lung volume", "The lung is unaffected because of surfactant"]],
+  ["During moderate altitude exposure, the initial ventilatory response and its secondary chemical consequence are:", "Peripheral chemoreceptors detect low PaO2 and increase ventilation, which then lowers CO2 and reduces central chemoreceptor drive", ["Central chemoreceptors respond first to low O2", "Ventilation decreases initially at altitude", "CO2 rises immediately at altitude"]],
+  ["Why is hemoglobin's buffering of H+ essential for the Bohr and Haldane effects to function without destabilizing blood pH?", "It keeps overall blood pH nearly constant while still permitting the local pH/H+ shifts that drive O2 unloading and CO2 loading", ["It prevents any pH changes anywhere in the body", "It has no relation to the Bohr or Haldane effects", "It eliminates the need for bicarbonate transport"]],
+  ["How does respiratory muscle recruitment change from rest to exercise regarding the dorsal and ventral respiratory groups?", "At rest only the dorsal group cycles with passive expiration; during exercise the ventral group is recruited for active forced expiration", ["The ventral group is active at rest and dorsal group only during exercise", "Both groups are inactive during exercise", "Only the dorsal group is ever active"]],
+  ["A right-shifted Hb-O2 curve in exercising muscle benefits both O2 delivery and CO2 removal because:", "It unloads more O2 (Bohr effect) while the resulting deoxyhemoglobin binds more CO2/H+ (Haldane effect)", ["It only affects O2 and has no relation to CO2 transport", "It reduces both O2 delivery and CO2 removal", "It only benefits CO2 removal, not O2 delivery"]],
+  ["Why is FEV1/FVC ratio more useful than FEV1 alone for distinguishing obstructive from restrictive disease?", "In restrictive disease both fall proportionally (normal ratio); in obstructive disease FEV1 falls disproportionately (lowered ratio)", ["FEV1/FVC ratio is unaffected by either disease type", "FEV1 alone always distinguishes them equally well", "The ratio only matters in restrictive disease"]],
+  ["The pneumotaxic and apneustic centers set breathing rhythm duration by:", "The apneustic center prolongs inspiration while the pneumotaxic center periodically limits it, and their balance sets inspiratory duration", ["Only the apneustic center has any effect on rhythm", "Only the pneumotaxic center has any effect on rhythm", "Neither center affects inspiratory duration"]],
+  ["Emphysema and edema impair diffusion via which distinct variables in Fick's law of diffusion?", "Emphysema reduces surface area; edema increases membrane thickness", ["Both reduce surface area only", "Both increase thickness only", "Neither relates to Fick's law"]],
+  ["If only peripheral chemoreceptors were destroyed (medulla/central chemoreceptors intact), what ventilatory deficit would result?", "Largely normal CO2-driven ventilation but a lost reflex response to significant hypoxemia", ["Complete loss of all ventilatory drive", "Normal hypoxic drive but lost CO2 response", "No functional deficit at all"]],
+  ["Why is alveolar ventilation (AVR) more clinically meaningful than minute ventilation for gas exchange adequacy?", "AVR subtracts dead space, reflecting only air reaching functional alveoli, unlike minute ventilation which can appear normal despite rapid shallow breathing", ["AVR and minute ventilation are always numerically equal", "Minute ventilation better reflects gas exchange", "AVR ignores tidal volume entirely"]],
+  ["How does hypoventilation lead to central chemoreceptor stimulation and potential respiratory acidosis?", "Rising PaCO2 crosses into CSF, generating H+ via carbonic anhydrase, stimulating central chemoreceptors; if hypoventilation persists, PaCO2/H+ keep rising causing acidosis", ["Hypoventilation directly lowers PaCO2, causing alkalosis", "Central chemoreceptors are unaffected by CSF pH", "Hypoventilation has no chemoreceptor consequence"]],
+  ["By Laplace's law reasoning, why is surfactant especially important for small alveoli?", "Smaller alveoli generate higher collapsing pressure for a given surface tension, and surfactant reduces this tension more in smaller alveoli, preventing their collapse into larger ones", ["Small alveoli have naturally lower collapsing pressure and need no surfactant", "Surfactant only affects large alveoli", "Laplace's law is unrelated to alveolar stability"]],
+  ["Why is a drug suppressing the medullary inspiratory center more dangerous than one affecting only the pontine centers?", "The medulla generates the basic drive to breathe, so its suppression can stop ventilation entirely; pontine centers only modulate an already-generated rhythm", ["The pontine centers generate the basic rhythm instead", "Medullary suppression only affects breath depth, not rate", "Both are equally dangerous with identical mechanisms"]],
+  ["In pulmonary fibrosis, why would you expect reduced diffusion capacity and reduced TLC but a normal/increased FEV1/FVC ratio?", "Fibrosis thickens the membrane and stiffens lung tissue (reducing diffusion and TLC) without primarily increasing airway resistance, so FEV1 falls proportionally with FVC", ["Fibrosis primarily increases airway resistance, lowering the ratio", "Fibrosis increases TLC and diffusion capacity", "Fibrosis has no effect on any of these measures"]],
+  ["How does hyperventilation-induced hypocapnia potentially cause dizziness despite normal or high PaO2?", "Low CO2 raises blood pH, shifting the Hb-O2 curve left (increased affinity), impairing O2 unloading to tissues like the brain", ["Low CO2 directly damages brain tissue", "Low CO2 lowers blood pH, aiding O2 unloading", "Hyperventilation increases PaCO2, causing dizziness"]],
+  ["If a patient has decreased pH, increased CO2, and moderately decreased O2 simultaneously, the ventilatory response is:", "A synergistic increase in ventilation greater than any single stimulus alone would produce", ["No change, since the stimuli cancel out", "A decrease in ventilation", "Only the O2 stimulus is used, ignoring pH and CO2"]],
+  ["Why does the total dead space equation (anatomical + alveolar) become critical in COPD or pulmonary embolism?", "Alveolar dead space rises substantially above baseline in these diseases, so anatomical dead space alone underestimates true dead space and overestimates effective alveolar ventilation", ["Anatomical dead space rises instead of alveolar in these diseases", "Total dead space stays constant regardless of disease", "These diseases eliminate dead space entirely"]],
+];
+
+let fcLevel='easy';
+const flashDataSets={easy:flashDataEasy, medium:flashDataMedium, hard:flashDataHard};
+let flashData=flashDataSets[fcLevel];
 let fcOrder=flashData.map((_,i)=>i);
 let fcIdx=0;
 function renderFc(){
@@ -841,6 +1131,17 @@ function renderFc(){
   document.getElementById('fc-card').classList.remove('flipped');
   document.getElementById('fc-progress').textContent=`${fcIdx+1} / ${flashData.length}`;
 }
+function setFcLevel(level){
+  fcLevel=level;
+  flashData=flashDataSets[level];
+  fcOrder=flashData.map((_,i)=>i);
+  fcIdx=0;
+  document.querySelectorAll('#fc-levels .tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.level===level));
+  renderFc();
+}
+document.querySelectorAll('#fc-levels .tab-btn').forEach(b=>{
+  b.addEventListener('click', ()=> setFcLevel(b.dataset.level));
+});
 document.getElementById('fc-card').addEventListener('click',()=>{
   document.getElementById('fc-card').classList.toggle('flipped');
 });
@@ -857,57 +1158,15 @@ document.getElementById('fc-shuffle').addEventListener('click',()=>{
 renderFc();
 
 /* ---------- Quiz bank ---------- */
-const quizData=[
-["Which structures make up the upper respiratory tract?","Nasal cavity, pharynx, and associated structures",["Larynx, trachea and bronchi","Lungs and alveoli","Trachea and bronchi only"]],
-["The lower respiratory tract includes:","Larynx, trachea, bronchi, and lungs",["Nasal cavity and pharynx only","Nasal cavity and larynx only","Pharynx and trachea only"]],
-["Approximately how many alveoli are in the human lungs?","About 700 million",["About 7 million","About 70 thousand","About 7 billion"]],
-["Which is the primary muscle of inspiration?","Diaphragm",["Internal intercostals","Sternocleidomastoid","Abdominal muscles"]],
-["Quiet expiration occurs mainly due to:","Elastic recoil of the lungs",["Contraction of internal intercostals","Contraction of abdominal muscles","Contraction of the diaphragm"]],
-["Forced expiration involves contraction of:","Abdominal wall muscles",["Diaphragm","External intercostals","Sternocleidomastoid"]],
-["During inspiration, intrapulmonary pressure changes by about:","−1 mmHg relative to atmospheric",["−4 mmHg","+1 mmHg","−10 mmHg"]],
-["Normal tidal volume (TV) is approximately:","0.5 L",["1.2 L","2.0 L","3.0 L"]],
-["Residual volume (RV) is:","Air remaining in the lungs after maximal forced exhalation",["Air inhaled after a normal tidal breath","Air exhaled after a normal tidal breath","The total air moved during breathing"]],
-["Vital capacity (VC) equals:","TV + IRV + ERV",["TV + IRV + ERV + RV","ERV + RV","TV + RV"]],
-["Functional residual capacity (FRC) equals:","ERV + RV",["TV + IRV","TV + ERV","IRV + RV"]],
-["Total lung capacity (TLC) is approximately:","6.0 L",["4.0 L","8.0 L","3.5 L"]],
-["Anatomical dead space refers to:","Areas of the respiratory tract where gas exchange does not occur",["Non-functional alveoli","The sum of alveolar and anatomical dead space","The volume of air in alveoli only"]],
-["Alveolar dead space refers to:","Non-functional alveoli",["Conducting airways","Total lung capacity","Residual volume"]],
-["Obstructive pulmonary disease (e.g. asthma, bronchitis) is characterized by:","Increased resistance to airflow",["Decreased total lung capacity","Increased alveolar surface area","Decreased dead space"]],
-["Restrictive pulmonary disorders (e.g. TB, polio) are characterized by:","A decrease in total lung capacity",["An increase in resistance to airflow","An increase in vital capacity","A decrease in dead space"]],
-["Normal minute respiratory volume (MRV) at rest is about:","6 L/min",["4.2 L/min","12 L/min","0.5 L/min"]],
-["Alveolar ventilation rate (AVR) is calculated as:","Breath rate × (TV − dead space)",["Breath rate × TV","TV × dead space","Breath rate ÷ TV"]],
-["Given a breath rate of 12/min, TV of 500 mL, and dead space of 150 mL, AVR equals:","4.2 L/min",["6.0 L/min","1.8 L/min","8.4 L/min"]],
-["Most oxygen is transported in the blood:","Combined with hemoglobin (~97%)",["Dissolved in plasma (~97%)","As bicarbonate","As carbamino compounds"]],
-["The majority of CO2 is transported as:","Bicarbonate (~63%)",["Dissolved CO2 (~7%)","Carbamino compounds (~30%)","Carbonic acid"]],
-["The chloride shift occurs to:","Prevent osmotic problems in red blood cells as bicarbonate moves",["Increase oxygen affinity","Decrease CO2 production","Regulate breathing rate directly"]],
-["Higher temperature causes hemoglobin's affinity for oxygen to:","Decrease (right shift)",["Increase (left shift)","Remain unchanged","Double"]],
-["The Bohr effect describes how:","Lower pH decreases hemoglobin's affinity for oxygen",["Higher pH decreases affinity","Higher DPG increases affinity","Temperature has no effect on affinity"]],
-["Increased DPG causes:","Decreased hemoglobin affinity for oxygen (right shift)",["Increased affinity (left shift)","No change in affinity","Increased CO2 transport only"]],
-["In external respiration, oxygen moves from alveoli (104 mmHg) to blood (40 mmHg) by:","Diffusion along a partial pressure gradient",["Active transport","Osmosis","Facilitated transport via chloride shift"]],
-["Pulmonary edema affects gas exchange by:","Increasing alveolar membrane thickness, decreasing diffusion",["Increasing alveolar surface area","Decreasing membrane thickness","Increasing oxygen affinity"]],
-["Emphysema affects gas exchange by:","Decreasing total alveolar surface area",["Increasing surface area","Decreasing membrane thickness","Increasing lung compliance only"]],
-["Low oxygen in the alveolus leads to:","Vasoconstriction",["Vasodilation","Bronchodilation","No vascular change"]],
-["High CO2 in the alveolus causes bronchioles to:","Dilate",["Constrict","Remain unchanged","Collapse"]],
-["The dorsal respiratory group (inspiratory center) in the medulla is responsible for:","Rhythmic breathing / basic inspiration rhythm",["Forced expiration only","Voluntary breathing","Olfaction"]],
-["The ventral respiratory group (expiratory center) becomes active during:","Forced expiration",["Quiet resting breathing","Inspiration only","Sleep only"]],
-["The pneumotaxic center in the pons causes:","Shorter, shallower, quicker breaths",["Longer, deeper, slower breaths","No effect on breathing","Complete cessation of breathing"]],
-["The apneustic center in the pons causes:","Longer, deeper, slower breaths",["Shorter, shallower breaths","Immediate apnea","Increased respiratory rate only"]],
-["The Hering-Breuer reflex is triggered by:","Stretch of the visceral pleura signaling via the vagus nerve",["Chemoreceptor stimulation by CO2","Baroreceptor stimulation","Cortical voluntary control"]],
-["Central chemoreceptors that regulate breathing are located in the:","Medulla",["Carotid bodies","Aortic bodies","Pons"]],
-["Peripheral chemoreceptors that regulate breathing are located in:","Carotid and aortic bodies",["The medulla only","The pons only","The hypothalamus"]],
-["Increased CO2 (more H+) in the blood causes breathing to:","Increase",["Decrease","Stop","Have no effect"]],
-["A large decrease in oxygen levels causes ventilation to:","Increase significantly",["Decrease","Remain the same","Only affect the CO2 system slightly"]],
-["Decreased blood pH (more H+) causes breathing rate to:","Increase",["Decrease","Remain unchanged","Cause apnea"]],
-["Drug overdose commonly affects breathing by:","Suppressing the inspiratory (medullary) center",["Stimulating the pneumotaxic center","Increasing chemoreceptor sensitivity","Enhancing the Hering-Breuer reflex"]],
-["Voluntary control of breathing (e.g. during singing) originates from the:","Cerebral cortex",["Medulla","Pons","Carotid bodies"]]
-];
-
 function shuffle(arr){
   const a=arr.slice();
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
 
+let quizLevel='easy';
+const quizDataSets={easy:quizDataEasy, medium:quizDataMedium, hard:quizDataHard};
+let quizData=quizDataSets[quizLevel];
 let quizScore=0, quizAnswered=0;
 function buildQuiz(){
   quizScore=0; quizAnswered=0;
@@ -954,9 +1213,19 @@ function buildQuiz(){
     list.appendChild(card);
   });
 }
+function setQuizLevel(level){
+  quizLevel=level;
+  quizData=quizDataSets[level];
+  document.querySelectorAll('#quiz-levels .tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.level===level));
+  buildQuiz();
+}
+document.querySelectorAll('#quiz-levels .tab-btn').forEach(b=>{
+  b.addEventListener('click', ()=> setQuizLevel(b.dataset.level));
+});
 document.getElementById('quiz-restart').addEventListener('click', buildQuiz);
 document.getElementById('quiz-again').addEventListener('click', buildQuiz);
 buildQuiz();
+
 </script>
 </body>
 </html>
